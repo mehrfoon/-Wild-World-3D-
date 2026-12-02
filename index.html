@@ -33,7 +33,16 @@
  <div id="actions"><button class="action" id="run">دویدن</button><button class="action" id="jump">پرش</button></div>
  <div id="message">در حال آماده‌سازی جهان...<br><small>نسخه آزمایشی مخصوص موبایل</small></div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+setTimeout(()=>{
+ const m=document.getElementById('message');
+ if(m && m.textContent.includes('در حال آماده‌سازی')){
+  m.style.display='block';
+  m.innerHTML='بارگذاری موتور سه‌بعدی بیش از حد طول کشید.<br><small>احتمالاً دسترسی به سرور کتابخانه مسدود یا کند است. اینترنت را بررسی کن و صفحه را تازه‌سازی کن.</small>';
+ }
+},12000);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="document.getElementById('message').innerHTML='دریافت موتور سه‌بعدی ناموفق بود.<br><small>اتصال به سرور کتابخانه برقرار نشد.</small>'"></script>
 <script>
 (()=>{
 const root=document.getElementById('game'),msg=document.getElementById('message');
