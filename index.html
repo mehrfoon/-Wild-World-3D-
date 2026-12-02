@@ -37,7 +37,15 @@
 <script>
 (()=>{
 const root=document.getElementById('game'),msg=document.getElementById('message');
+function showBootError(err){
+ console.error('Wild World startup error:',err);
+ msg.style.display='block';
+ msg.textContent='بازی نتوانست اجرا شود: '+(err&&err.message?err.message:String(err));
+}
+addEventListener('error',e=>showBootError(e.error||e.message));
+addEventListener('unhandledrejection',e=>showBootError(e.reason));
 if(!window.THREE){msg.textContent='برای اجرای بازی به اینترنت و بارگذاری Three.js نیاز است.';return;}
+try {
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d0);scene.fog=new THREE.Fog(0x9bc7d0,38,115);
 const camera=new THREE.PerspectiveCamera( sixty(),innerWidth/innerHeight,.1,180);
 function sixty(){return  sixtyValue()} function sixtyValue(){return 65}
