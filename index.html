@@ -2,217 +2,72 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#101820"><title>Wild World 3D — Prototype</title>
+<meta name="theme-color" content="#101820"><title>سایه شهر — نسخه آزمایشی</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;font-family:Tahoma,Arial,sans-serif;touch-action:none;color:#fff}
-#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:0;pointer-events:none}
-.panel{background:#101820b8;border:1px solid #ffffff25;border-radius:13px;padding:9px 12px;backdrop-filter:blur(8px);font-size:12px}
-#brand{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;font-weight:bold;letter-spacing:.5px}
-#stats{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;display:flex;gap:7px}
-#hint{position:absolute;top:68px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#e7f2eb;font-size:12px;text-shadow:0 2px 5px #000}
-#joy{position:absolute;left:24px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:116px;height:116px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff45;pointer-events:auto;touch-action:none}
-#stick{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);border-radius:50%;background:#d8e6d9bb;border:2px solid #fff8}
-#actions{position:absolute;right:22px;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;gap:12px;align-items:flex-end;pointer-events:auto}
-.action{width:62px;height:62px;border:1px solid #ffffff66;border-radius:50%;background:#172a2dcc;color:#fff;font-size:12px;font-weight:bold;touch-action:none}
-#message{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);font-size:14px;text-align:center;background:#101820d9;border:1px solid #ffffff30;border-radius:14px;padding:15px 20px;line-height:1.9;max-width:85%;pointer-events:auto;user-select:text;-webkit-user-select:text}
-#message small{color:#c7d7cc}
-#settings{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 58px);pointer-events:auto}
-#settings button{border:1px solid #ffffff55;background:#101820b8;color:white;border-radius:10px;padding:7px 10px}
-@media(min-width:800px){#joy{left:40px;bottom:35px}#actions{right:40px;bottom:40px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Tahoma,Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}.panel{background:#101820c9;border:1px solid #ffffff30;border-radius:12px;padding:8px 11px;font-size:12px}
+#brand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;font-weight:bold}#stats{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;gap:6px}
+#hint{position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-shadow:0 2px 4px #000}
+#message{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);background:#101820e8;border:1px solid #ffffff35;border-radius:14px;padding:14px 18px;text-align:center;line-height:1.9;max-width:88%;font-size:13px}
+#controls{position:absolute;inset:0;pointer-events:none}.cluster{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:9px;align-items:end;pointer-events:auto}
+#steer{left:12px}#pedals{right:12px;flex-direction:column;align-items:end}
+.ctrl{min-width:58px;height:58px;border:1px solid #ffffff66;border-radius:16px;background:#172a2ddd;color:white;font-weight:bold;font-size:12px;touch-action:none}
+.ctrl.round{border-radius:50%;width:62px;height:62px}.ctrl.active{background:#8b4c26}
+#steerWheel{width:112px;height:112px;border-radius:50%;border:5px solid #ffffffa0;background:#172a2d99;color:white;font-size:12px}
+#mode{position:absolute;left:10px;top:58px;pointer-events:auto}.topbtn{background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:8px;font-size:11px}
+#selector{position:absolute;right:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:8px;max-width:145px}
+@media(min-width:800px){.cluster{bottom:25px}#steer{left:30px}#pedals{right:30px}}
 </style>
 </head>
-<body>
-<div id="game"></div>
-<div id="hud">
-<div id="brand" class="panel">WILD WORLD <span style="color:#9ed6a8">3D</span></div>
-<div id="stats"><div class="panel">سکه: <b id="coins">0</b></div><div class="panel">FPS: <b id="fps">—</b></div></div>
-<div id="hint">با جوی‌استیک حرکت کن و محیط را بگرد</div>
-<div id="settings"><button id="quality">کیفیت: متوسط</button></div>
-<div id="joy"><div id="stick"></div></div>
-<div id="actions"><button class="action" id="run">دویدن</button><button class="action" id="jump">پرش</button></div>
-<div id="message">در حال آماده‌سازی جهان...<br><small>نسخه آزمایشی مخصوص موبایل</small></div>
-</div>
-
-<!-- ۱) ابزار نمایش خطا: قبل از هر چیز دیگر بارگذاری می‌شود تا هر خطای JS روی صفحه دیده شود -->
+<body><div id="game"></div><div id="hud">
+<div id="brand" class="panel">سایه‌ی شهر <span style="color:#9ed6a8">3D</span></div>
+<div id="stats"><div class="panel">سرعت: <b id="speed">۰</b></div><div class="panel">FPS: <b id="fps">—</b></div></div>
+<div id="hint">نسخه آزمایشی ورود نقشه و خودروها</div>
+<button id="mode" class="topbtn">کنترل: دکمه‌ای</button>
+<select id="selector"><option value="Pride_131">پراید ۱۳۱</option><option value="Peugeot_405">پژو ۴۰۵</option><option value="Peugeot_Pars">پژو پارس</option><option value="Samand">سمند</option><option value="Dena">دنا</option><option value="Dena_Plus">دنا پلاس</option><option value="Police_Car">ماشین پلیس</option></select>
+<div id="message">در حال بارگذاری بازی...<br><small>لطفاً صبر کنید</small></div>
+<div id="controls">
+<div id="steer" class="cluster"><button id="left" class="ctrl round">◀</button><button id="right" class="ctrl round">▶</button><button id="steerWheel" style="display:none">فرمان</button></div>
+<div id="pedals" class="cluster"><button id="hand" class="ctrl">ترمز دستی</button><div style="display:flex;gap:8px"><button id="brake" class="ctrl">ترمز<br>دنده عقب</button><button id="gas" class="ctrl">گاز</button></div></div>
+</div></div>
 <script>
-(function(){
-  window.__bootDone=false;
-  window.__showMsg=function(html){
-    var m=document.getElementById('message');
-    if(m){m.style.display='block';m.innerHTML=html;}
-  };
-  window.__fail=function(title,err){
-    var t=(err&&err.message)?err.message:String(err);
-    console.error(title,err);
-    window.__bootDone=true;               // تایم‌اوت دیگر پیام اشتباه نشان ندهد
-    window.__showMsg(title+'<br><small>'+t+'</small>');
-  };
-  window.addEventListener('error',function(e){
-    window.__fail('خطای جاوااسکریپت',e.error||e.message||'unknown');
-  });
-  window.addEventListener('unhandledrejection',function(e){
-    window.__fail('خطای Promise',e.reason);
-  });
-  // تایم‌اوت فقط اگر بازی هنوز نه بالا آمده و نه خطایی ثبت شده باشد
-  setTimeout(function(){
-    if(!window.__bootDone){
-      window.__showMsg('راه‌اندازی بازی بیش از حد طول کشید.<br><small>صفحه را تازه‌سازی کن. اگر تکرار شد، خطای دقیق در کنسول مرورگر ثبت شده است.</small>');
-    }
-  },15000);
-})();
-</script>
-
-<!-- ۲) بارگذاری Three.js محلی -->
-<script>
-function loadThree(){
-  return new Promise(function(resolve,reject){
-    function loadGLTF(){
-      var l=document.createElement('script');
-      l.src='./GLTFLoader.js?v=r128';
-      l.onload=function(){
-        if(window.THREE&&THREE.GLTFLoader)resolve();
-        else reject(new Error('GLTFLoader بارگذاری شد ولی فعال نشد'));
-      };
-      l.onerror=function(){reject(new Error('فایل GLTFLoader.js پیدا یا دانلود نشد'));};
-      document.head.appendChild(l);
-    }
-    if(window.THREE){loadGLTF();return;}
-    var s=document.createElement('script');
-    s.src='./three.min.js?v=r128';
-    s.onload=function(){
-      if(window.THREE&&THREE.REVISION)loadGLTF();
-      else reject(new Error('فایل three.min.js بارگذاری شد ولی THREE تعریف نشد'));
-    };
-    s.onerror=function(){reject(new Error('فایل ./three.min.js پیدا یا دانلود نشد'));};
-    document.head.appendChild(s);
-  });
+(function(){window.onerror=function(m){show('خطای بازی<br><small>'+m+'</small>');};function show(t){var e=document.getElementById('message');if(e){e.innerHTML=t;e.style.display='block';}}window.show=show;})();
+function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('بارگذاری نشد: '+src));document.head.appendChild(s);});}
+(async()=>{
+try{
+await loadScript('./three.min.js?v=r128');await loadScript('./GLTFLoader.js?v=r128');
+const root=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9dbbc3);scene.fog=new THREE.Fog(0x9dbbc3,90,320);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x59604a,1.45));const sun=new THREE.DirectionalLight(0xffedcf,1.05);sun.position.set(-35,70,25);scene.add(sun);
+const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
+let map=null,groundMeshes=[],obstacles=[],floorY=0;const loader=new THREE.GLTFLoader();
+loader.load('./iran-open-world.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;if(/^Terrain_/.test(o.name))groundMeshes.push(o);else{let b=new THREE.Box3().setFromObject(o);if(b.getSize(new THREE.Vector3()).length()<80)obstacles.push(b);}});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},undefined,e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world.glb را در ریشه مخزن قرار دهید</small>'));
+let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons';
+const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),forward=new THREE.Vector3();
+function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheels=[];}
+function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.scene;carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(o.isObject3D&&/^Wheel_/.test(o.name))wheels.push(o);});carRoot.updateMatrixWorld(true);},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
+document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
+function bindHold(id,fn){let e=document.getElementById(id);e.addEventListener('pointerdown',v=>{v.preventDefault();fn(true);e.classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>{fn(false);e.classList.remove('active');}));}
+bindHold('gas',v=>gas=v?1:0);bindHold('brake',v=>brake=v?1:0);bindHold('hand',v=>handbrake=v);bindHold('left',v=>steerInput=v?-1:(steerInput<0?0:steerInput));bindHold('right',v=>steerInput=v?1:(steerInput>0?0:steerInput));
+const modeBtn=document.getElementById('mode'),wheelBtn=document.getElementById('steerWheel'),leftBtn=document.getElementById('left'),rightBtn=document.getElementById('right');
+modeBtn.onclick=()=>{controlMode=controlMode==='buttons'?'wheel':'buttons';modeBtn.textContent='کنترل: '+(controlMode==='buttons'?'دکمه‌ای':'فرمان مجازی');leftBtn.style.display=rightBtn.style.display=controlMode==='buttons'?'':'none';wheelBtn.style.display=controlMode==='wheel'?'block':'none';};
+let wheelPointer=null;wheelBtn.addEventListener('pointerdown',e=>{wheelPointer=e.pointerId;wheelBtn.setPointerCapture(wheelPointer);});wheelBtn.addEventListener('pointermove',e=>{if(e.pointerId===wheelPointer){let r=wheelBtn.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2);steerInput=THREE.MathUtils.clamp(x,-1,1);}});['pointerup','pointercancel'].forEach(t=>wheelBtn.addEventListener(t,()=>{wheelPointer=null;steerInput=0;}));
+let last=performance.now(),frames=0,elapsed=0;
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;frames++;elapsed+=dt;if(elapsed>.7){document.getElementById('fps').textContent=Math.round(frames/elapsed);frames=0;elapsed=0;}
+if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25,carSpeed+10*dt);else if(braking){if(carSpeed>.4)carSpeed=Math.max(0,carSpeed-19*dt);else carSpeed=Math.max(-7,carSpeed-5*dt);}else carSpeed*=Math.pow(.985,dt*60);
+let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.045*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
+let nextX=car.position.x+dx,nextZ=car.position.z+dz,blocked=false;
+if(obstacles.length&&Math.abs(carSpeed)>.2){let p=new THREE.Vector3(car.position.x,car.position.y+.7,car.position.z);forward.set(dx,0,dz);if(forward.lengthSq()>0){forward.normalize();ray.set(p,forward);ray.far=2.8;let hit=ray.intersectObjects(map?map.children:[],true).find(h=>h.object.name&&!/^Terrain_/.test(h.object.name));if(hit&&hit.distance<2.1)blocked=true;}}
+if(!blocked){car.position.x=nextX;car.position.z=nextZ;}else carSpeed=0;
+car.rotation.y=heading;wheels.forEach(w=>{w.rotation.x+=carSpeed*dt*1.8;});if(groundMeshes.length){ray.set(new THREE.Vector3(car.position.x,car.position.y+35,car.position.z),down);let hits=ray.intersectObjects(groundMeshes,false);if(hits.length)car.position.y=hits[0].point.y;}
+document.getElementById('speed').textContent=Math.round(Math.abs(carSpeed)*3.6).toLocaleString('fa-IR');
+camera.position.lerp(new THREE.Vector3(car.position.x-Math.sin(heading)*7,car.position.y+4.2,car.position.z-Math.cos(heading)*7),1-Math.pow(.002,dt));camera.lookAt(car.position.x,car.position.y+1,car.position.z);
 }
-</script>
-
-<!-- ۳) خود بازی -->
-<script>
-function startGame(){
-const root=document.getElementById('game'),msg=document.getElementById('message');
-
-// بررسی WebGL پیش از ساخت Renderer
-(function(){
-  var c=document.createElement('canvas');
-  var gl=c.getContext('webgl')||c.getContext('experimental-webgl');
-  if(!gl)throw new Error('WebGL در این مرورگر/گوشی فعال نیست (مرورگر یا WebView را به‌روزرسانی کن).');
-})();
-
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d0);scene.fog=new THREE.Fog(0x9bc7d0,45,165);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,260);
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xd9efff,0x596348,1.45));
-const sun=new THREE.DirectionalLight(0xffedcf,.85);sun.position.set(-25,40,20);scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:1});
-
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x6d9657));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
-const grid=new THREE.GridHelper(220,44,0x547b49,0x668d59);grid.position.y=-.1;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
-
-const trunk=mat(0x735039),leaf=mat(0x356b42),leaf2=mat(0x4d8248),rockMat=mat(0x777e78);
-const decorations=new THREE.Group();scene.add(decorations);
-let seed=123456;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<115;i++){
-  let x=(rnd()-.5)*180,z=(rnd()-.5)*180;if(Math.hypot(x,z)<13)continue;
-  if(rnd()<.78){
-    const h=1.5+rnd()*1.7,t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,h,5),trunk);t.position.set(x,h/2,z);decorations.add(t);
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(.9+rnd()*.55,2.4+rnd()*1.4,6),rnd()>.5?leaf:leaf2);crown.position.set(x,h+1,z);decorations.add(crown);
-  }else{
-    const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+rnd()*.7,0),rockMat);r.position.set(x,.25,z);r.scale.y=.7;decorations.add(r);
-  }
-}
-
-const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,8),mat(0x315c8b));body.position.y=.9;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.27,8,6),mat(0xd7a77e));head.position.y=1.62;player.add(head);
-const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.52,.2),mat(0x9b6239));pack.position.set(0,1.02,-.34);player.add(pack); // کوله‌پشتی پشت شخصیت (جهت حرکت = +z محلی)
-player.position.set(0,0,8);
-
-let mapRoot=null,terrainMeshes=[],terrainFloor=0,terrainTick=0;
-const groundRaycaster=new THREE.Raycaster();
-const downVector=new THREE.Vector3(0,-1,0);
-new THREE.GLTFLoader().load('./iran-open-world.glb',function(gltf){
-  mapRoot=gltf.scene;
-  mapRoot.scale.setScalar(1/12);
-  scene.add(mapRoot);
-  mapRoot.updateMatrixWorld(true);
-  scene.remove(ground);scene.remove(grid);scene.remove(decorations);
-  mapRoot.traverse(function(o){
-    if(o.isMesh&&/^Terrain_/.test(o.name))terrainMeshes.push(o);
-    if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}
-  });
-  groundRaycaster.set(new THREE.Vector3(player.position.x,80,player.position.z),downVector);
-  const hits=groundRaycaster.intersectObjects(terrainMeshes,false);
-  if(hits.length){terrainFloor=hits[0].point.y;player.position.y=terrainFloor;}
-  msg.innerHTML='نقشه اصلی بارگذاری شد!<br><small>به دنیای ایران خوش آمدی</small>';
-  msg.style.display='block';
-  setTimeout(function(){msg.style.display='none';},3500);
-},undefined,function(err){
-  console.warn('Iran map could not be loaded; using fallback world.',err);
-  msg.innerHTML='فایل نقشه هنوز در مخزن قرار نگرفته است.<br><small>فعلاً محیط آزمایشی نمایش داده می‌شود.</small>';
-  msg.style.display='block';
-  setTimeout(function(){msg.style.display='none';},5000);
-});
-
-const coins=[];
-for(let i=0;i<22;i++){let a=rnd()*Math.PI*2,d=12+rnd()*75;let m=new THREE.Mesh(new THREE.TorusGeometry(.34,.1,6,12),new THREE.MeshStandardMaterial({color:0xffd34e,metalness:.45,roughness:.4}));m.position.set(Math.cos(a)*d,.85,Math.sin(a)*d);m.rotation.x=Math.PI/2;scene.add(m);coins.push(m);}
-
-const joy=document.getElementById('joy'),stick=document.getElementById('stick');let moveX=0,moveY=0,joyId=null,run=false,jump=false,vy=0,grounded=true,score=0;
-function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),max=39;if(l>max){dx=dx/l*max;dy=dy/l*max;}moveX=dx/max;moveY=dy/max;stick.style.left='calc(50% + '+dx+'px)';stick.style.top='calc(50% + '+dy+'px)';}
-joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;try{joy.setPointerCapture(joyId)}catch(_){}joyMove(e)});
-joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
-function resetJoy(){joyId=null;moveX=moveY=0;stick.style.left='50%';stick.style.top='50%'}
-joy.addEventListener('pointerup',resetJoy);joy.addEventListener('pointercancel',resetJoy);
-const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',e=>{e.preventDefault();run=true;runBtn.style.background='#527b59'});['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>{run=false;runBtn.style.background=''}));
-document.getElementById('jump').addEventListener('pointerdown',e=>{e.preventDefault();jump=true});
-addEventListener('contextmenu',e=>e.preventDefault());
-const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jump=true});addEventListener('keyup',e=>keys[e.code]=false);
-
-let quality=1;document.getElementById('quality').onclick=()=>{quality=(quality+1)%3;const labels=['اقتصادی','متوسط','بالا'];renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,[.85,1.2,1.6][quality]));renderer.setSize(innerWidth,innerHeight);document.getElementById('quality').textContent='کیفیت: '+labels[quality];};
-
-// از دست رفتن زمینه‌ی WebGL (در اندروید هنگام رفتن به پس‌زمینه رایج است)
-renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.__showMsg('اتصال گرافیک قطع شد.<br><small>صفحه را تازه‌سازی کن.</small>');});
-
-let last=performance.now(),frames=0,fpsTime=0;
-const camTarget=new THREE.Vector3(),camDesired=new THREE.Vector3();
-function animate(now){
-  requestAnimationFrame(animate);
-  const dt=Math.min((now-last)/1000,.04);last=now;frames++;fpsTime+=dt;
-  if(fpsTime>.6){document.getElementById('fps').textContent=Math.round(frames/fpsTime);frames=0;fpsTime=0;}
-  let ix=moveX+(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),iz=moveY+(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(keys.KeyW)iz-=1;if(keys.KeyS)iz+=1;if(keys.KeyA)ix-=1;if(keys.KeyD)ix+=1;
-  let len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
-  const speed=run||keys.ShiftLeft?8.2:4.7;
-  if(len>.05){player.position.x+=ix*speed*dt;player.position.z+=iz*speed*dt;player.rotation.y=Math.atan2(ix,iz);body.rotation.z=Math.sin(now*.012)*.045;}
-  if(mapRoot&&terrainMeshes.length&&(++terrainTick%3===0)){
-    groundRaycaster.set(new THREE.Vector3(player.position.x,player.position.y+55,player.position.z),downVector);
-    const floorHits=groundRaycaster.intersectObjects(terrainMeshes,false);
-    if(floorHits.length)terrainFloor=floorHits[0].point.y;
-  }
-  if(jump&&grounded){vy=7.1;grounded=false;}jump=false;vy-=18*dt;player.position.y+=vy*dt;
-  if(player.position.y<terrainFloor){player.position.y=terrainFloor;vy=0;grounded=true;}
-  player.position.x=THREE.MathUtils.clamp(player.position.x,-99,99);player.position.z=THREE.MathUtils.clamp(player.position.z,-99,99);
-  camTarget.set(player.position.x,player.position.y+1.15,player.position.z);
-  camDesired.set(player.position.x,player.position.y+4.4,player.position.z+8.5);
-  camera.position.lerp(camDesired,1-Math.pow(.001,dt));camera.lookAt(camTarget);
-  for(let i=coins.length-1;i>=0;i--){const c=coins[i];c.rotation.z+=dt*1.8;if(c.position.distanceTo(player.position)<1.25){scene.remove(c);coins.splice(i,1);score++;document.getElementById('coins').textContent=score;}}
-  renderer.render(scene,camera);
-}
-camera.position.set(0,4.4,16.5);camera.lookAt(0,1.15,8);
-renderer.render(scene,camera);               // اولین فریم همین‌جا؛ اگر شیدر/WebGL مشکل داشته باشد همین‌جا خطا می‌دهد
-requestAnimationFrame(animate);
-window.__bootDone=true;
-msg.innerHTML='جهان آماده است!<br><small>حرکت: جوی‌استیک یا WASD · پرش: دکمه پرش / Space</small>';setTimeout(()=>msg.style.display='none',4800);
+renderer.render(scene,camera);}
+camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-}
-
-loadThree()
-  .then(function(){startGame();})
-  .catch(function(err){window.__fail('راه‌اندازی بازی ناموفق بود',err);});
-</script>
-</body>
-</html>
+document.getElementById('message').innerHTML='نسخه رانندگی آماده شد<br><small>اگر نقشه یا ماشین نمایش داده نشد، فایل‌های GLB هنوز در مخزن نیستند.</small>';
+}catch(e){show('راه‌اندازی ناموفق<br><small>'+e.message+'</small>');}
+})();
+</script></body></html>
