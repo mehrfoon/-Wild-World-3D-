@@ -60,7 +60,7 @@ for(let i=0;i<115;i++){
  }
 }
 const player=new THREE.Group();scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,3,6),mat(0x315c8b));body.position.y=.9;player.add(body);
+const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,8),mat(0x315c8b));body.position.y=.9;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.27,8,6),mat(0xd7a77e));head.position.y=1.62;player.add(head);
 const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.52,.2),mat(0x9b6239));pack.position.set(0,1.02,.34);player.add(pack);
 player.position.set(0,0,8);
