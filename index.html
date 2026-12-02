@@ -42,9 +42,28 @@ setTimeout(()=>{
  }
 },12000);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="document.getElementById('message').innerHTML='دریافت موتور سه‌بعدی ناموفق بود.<br><small>اتصال به سرور کتابخانه برقرار نشد.</small>'"></script>
 <script>
-(()=>{
+function loadThree(){
+ const urls=[
+  'https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js',
+  'https://unpkg.com/three@0.128.0/build/three.min.js',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+ ];
+ return new Promise((resolve,reject)=>{
+  let i=0;
+  function next(){
+   if(i>=urls.length){reject(new Error('هیچ‌یک از سرورهای کتابخانه در دسترس نیستند'));return;}
+   const s=document.createElement('script');s.src=urls[i++];
+   s.onload=()=>window.THREE?resolve():next();
+   s.onerror=next;
+   document.head.appendChild(s);
+  }
+  next();
+ });
+}
+</script>
+<script>
+loadThree().then(()=>{
 const root=document.getElementById('game'),msg=document.getElementById('message');
 function showBootError(err){
  console.error('Wild World startup error:',err);
@@ -107,6 +126,10 @@ function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last
 }
 requestAnimationFrame(animate);msg.innerHTML='جهان آماده است!<br><small>حرکت: جوی‌استیک یا WASD · پرش: دکمه پرش / Space</small>';setTimeout(()=>msg.style.display='none',4800);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-})();
+}).catch(err=>{
+ const m=document.getElementById('message');
+ m.style.display='block';
+ m.innerHTML='بارگذاری کتابخانه سه‌بعدی ناموفق بود.<br><small>'+err.message+'</small>';
+});
 </script>
 </body></html>
