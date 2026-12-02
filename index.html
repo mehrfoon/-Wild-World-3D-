@@ -67,11 +67,21 @@
 <script>
 function loadThree(){
   return new Promise(function(resolve,reject){
-    if(window.THREE){resolve();return;}
+    function loadGLTF(){
+      var l=document.createElement('script');
+      l.src='./GLTFLoader.js?v=r128';
+      l.onload=function(){
+        if(window.THREE&&THREE.GLTFLoader)resolve();
+        else reject(new Error('GLTFLoader بارگذاری شد ولی فعال نشد'));
+      };
+      l.onerror=function(){reject(new Error('فایل GLTFLoader.js پیدا یا دانلود نشد'));};
+      document.head.appendChild(l);
+    }
+    if(window.THREE){loadGLTF();return;}
     var s=document.createElement('script');
     s.src='./three.min.js?v=r128';
     s.onload=function(){
-      if(window.THREE&&THREE.REVISION){resolve();}
+      if(window.THREE&&THREE.REVISION)loadGLTF();
       else reject(new Error('فایل three.min.js بارگذاری شد ولی THREE تعریف نشد'));
     };
     s.onerror=function(){reject(new Error('فایل ./three.min.js پیدا یا دانلود نشد'));};
@@ -92,8 +102,8 @@ const root=document.getElementById('game'),msg=document.getElementById('message'
   if(!gl)throw new Error('WebGL در این مرورگر/گوشی فعال نیست (مرورگر یا WebView را به‌روزرسانی کن).');
 })();
 
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d0);scene.fog=new THREE.Fog(0x9bc7d0,38,115);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d0);scene.fog=new THREE.Fog(0x9bc7d0,45,165);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,260);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
 
@@ -105,14 +115,15 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),mat(0x6d9657));grou
 const grid=new THREE.GridHelper(220,44,0x547b49,0x668d59);grid.position.y=-.1;grid.material.transparent=true;grid.material.opacity=.16;scene.add(grid);
 
 const trunk=mat(0x735039),leaf=mat(0x356b42),leaf2=mat(0x4d8248),rockMat=mat(0x777e78);
+const decorations=new THREE.Group();scene.add(decorations);
 let seed=123456;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 for(let i=0;i<115;i++){
   let x=(rnd()-.5)*180,z=(rnd()-.5)*180;if(Math.hypot(x,z)<13)continue;
   if(rnd()<.78){
-    const h=1.5+rnd()*1.7,t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,h,5),trunk);t.position.set(x,h/2,z);scene.add(t);
-    const crown=new THREE.Mesh(new THREE.ConeGeometry(.9+rnd()*.55,2.4+rnd()*1.4,6),rnd()>.5?leaf:leaf2);crown.position.set(x,h+1,z);scene.add(crown);
+    const h=1.5+rnd()*1.7,t=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,h,5),trunk);t.position.set(x,h/2,z);decorations.add(t);
+    const crown=new THREE.Mesh(new THREE.ConeGeometry(.9+rnd()*.55,2.4+rnd()*1.4,6),rnd()>.5?leaf:leaf2);crown.position.set(x,h+1,z);decorations.add(crown);
   }else{
-    const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+rnd()*.7,0),rockMat);r.position.set(x,.25,z);r.scale.y=.7;scene.add(r);
+    const r=new THREE.Mesh(new THREE.DodecahedronGeometry(.45+rnd()*.7,0),rockMat);r.position.set(x,.25,z);r.scale.y=.7;decorations.add(r);
   }
 }
 
@@ -121,6 +132,32 @@ const body=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,1.05,8),mat(0x315c8
 const head=new THREE.Mesh(new THREE.SphereGeometry(.27,8,6),mat(0xd7a77e));head.position.y=1.62;player.add(head);
 const pack=new THREE.Mesh(new THREE.BoxGeometry(.48,.52,.2),mat(0x9b6239));pack.position.set(0,1.02,-.34);player.add(pack); // کوله‌پشتی پشت شخصیت (جهت حرکت = +z محلی)
 player.position.set(0,0,8);
+
+let mapRoot=null,terrainMeshes=[],terrainFloor=0,terrainTick=0;
+const groundRaycaster=new THREE.Raycaster();
+const downVector=new THREE.Vector3(0,-1,0);
+new THREE.GLTFLoader().load('./iran-open-world.glb',function(gltf){
+  mapRoot=gltf.scene;
+  mapRoot.scale.setScalar(1/12);
+  scene.add(mapRoot);
+  mapRoot.updateMatrixWorld(true);
+  scene.remove(ground);scene.remove(grid);scene.remove(decorations);
+  mapRoot.traverse(function(o){
+    if(o.isMesh&&/^Terrain_/.test(o.name))terrainMeshes.push(o);
+    if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}
+  });
+  groundRaycaster.set(new THREE.Vector3(player.position.x,80,player.position.z),downVector);
+  const hits=groundRaycaster.intersectObjects(terrainMeshes,false);
+  if(hits.length){terrainFloor=hits[0].point.y;player.position.y=terrainFloor;}
+  msg.innerHTML='نقشه اصلی بارگذاری شد!<br><small>به دنیای ایران خوش آمدی</small>';
+  msg.style.display='block';
+  setTimeout(function(){msg.style.display='none';},3500);
+},undefined,function(err){
+  console.warn('Iran map could not be loaded; using fallback world.',err);
+  msg.innerHTML='فایل نقشه هنوز در مخزن قرار نگرفته است.<br><small>فعلاً محیط آزمایشی نمایش داده می‌شود.</small>';
+  msg.style.display='block';
+  setTimeout(function(){msg.style.display='none';},5000);
+});
 
 const coins=[];
 for(let i=0;i<22;i++){let a=rnd()*Math.PI*2,d=12+rnd()*75;let m=new THREE.Mesh(new THREE.TorusGeometry(.34,.1,6,12),new THREE.MeshStandardMaterial({color:0xffd34e,metalness:.45,roughness:.4}));m.position.set(Math.cos(a)*d,.85,Math.sin(a)*d);m.rotation.x=Math.PI/2;scene.add(m);coins.push(m);}
@@ -151,7 +188,13 @@ function animate(now){
   let len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len;}
   const speed=run||keys.ShiftLeft?8.2:4.7;
   if(len>.05){player.position.x+=ix*speed*dt;player.position.z+=iz*speed*dt;player.rotation.y=Math.atan2(ix,iz);body.rotation.z=Math.sin(now*.012)*.045;}
-  if(jump&&grounded){vy=7.1;grounded=false;}jump=false;vy-=18*dt;player.position.y+=vy*dt;if(player.position.y<0){player.position.y=0;vy=0;grounded=true;}
+  if(mapRoot&&terrainMeshes.length&&(++terrainTick%3===0)){
+    groundRaycaster.set(new THREE.Vector3(player.position.x,player.position.y+55,player.position.z),downVector);
+    const floorHits=groundRaycaster.intersectObjects(terrainMeshes,false);
+    if(floorHits.length)terrainFloor=floorHits[0].point.y;
+  }
+  if(jump&&grounded){vy=7.1;grounded=false;}jump=false;vy-=18*dt;player.position.y+=vy*dt;
+  if(player.position.y<terrainFloor){player.position.y=terrainFloor;vy=0;grounded=true;}
   player.position.x=THREE.MathUtils.clamp(player.position.x,-99,99);player.position.z=THREE.MathUtils.clamp(player.position.z,-99,99);
   camTarget.set(player.position.x,player.position.y+1.15,player.position.z);
   camDesired.set(player.position.x,player.position.y+4.4,player.position.z+8.5);
