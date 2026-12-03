@@ -22,8 +22,8 @@
 }
 .ctrl.round{border-radius:50%;width:70px;height:70px}
 .ctrl.active{filter:brightness(1.35);transform:scale(.94)}
-#left{background-image:url('./assets/controls/steer_left.png')}
-#right{background-image:url('./assets/controls/steer_right.png')}
+#left{background-image:url('./assets/controls/steer_right.png')}
+#right{background-image:url('./assets/controls/steer_left.png')}
 #hand{background-image:url('./assets/controls/handbrake.png');width:72px;height:72px}
 #brake{background-image:url('./assets/controls/brake_pedal.png');width:76px;height:88px}
 #gas{background-image:url('./assets/controls/accelerator_pedal.png');width:76px;height:88px}
@@ -48,7 +48,7 @@
 <div id="message">در حال بارگذاری بازی...<br><small>لطفاً صبر کنید</small></div>
 <div id="controls">
 <div id="steer" class="cluster"><button id="left" class="ctrl round" aria-label="فرمان چپ"></button><button id="right" class="ctrl round" aria-label="فرمان راست"></button><button id="steerWheel" style="display:none">فرمان</button></div>
-<div id="pedals" class="cluster"><button id="hand" class="ctrl" aria-label="ترمز دستی"></button><div style="display:flex;gap:8px"><button id="brake" class="ctrl" aria-label="ترمز و دنده عقب"></button><button id="gas" class="ctrl" aria-label="گاز"></button></div></div>
+<div id="pedals" class="cluster"><button id="hand" class="ctrl" aria-label="ترمز دستی"></button><div style="display:flex;flex-direction:row;direction:ltr;gap:8px"><button id="brake" class="ctrl" aria-label="ترمز و دنده عقب"></button><button id="gas" class="ctrl" aria-label="گاز"></button></div></div>
 </div></div>
 <script>
 (function(){window.onerror=function(m){show('خطای بازی<br><small>'+m+'</small>');};function show(t){var e=document.getElementById('message');if(e){e.innerHTML=t;e.style.display='block';}}window.show=show;})();
