@@ -5,10 +5,10 @@ self.addEventListener('fetch',event=>{
  const req=event.request;
  if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
  const path=new URL(req.url).pathname;
- if(!/\\.(glb|js|png|jpg|jpeg|webp|css|html)$/i.test(path))return;
+ if(!/\.(glb|js|png|jpg|jpeg|webp|css|html)$/i.test(path))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
-  const isHtml=/\\.html$/i.test(path)||path.endsWith('/');
+  const isHtml=/\.html$/i.test(path)||path.endsWith('/');
   if(isHtml){
    try{const response=await fetch(req);if(response.ok)await cache.put(req,response.clone());return response;}
    catch(e){const cached=await cache.match(req);if(cached)return cached;throw e;}
