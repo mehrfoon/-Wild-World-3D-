@@ -67,7 +67,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('بارگذاری نشد: '+src));document.head.appendChild(s);});}
 (async()=>{
 try{
-await loadScript('./three.min.js?v=r128');await loadScript('./GLTFLoader.js?v=r128');
+await loadScript('./three.min.js?v=20261204');try{await loadScript('./GLTFLoader.js?v=20261204');}catch(localLoaderError){console.warn('Local GLTFLoader failed; trying CDN',localLoaderError);await loadScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');}
 const root=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0x9dbbc3);scene.fog=new THREE.Fog(0x9dbbc3,90,320);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.25));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;root.appendChild(renderer.domElement);
