@@ -90,19 +90,20 @@ function replaceTreeCards(mapRoot){
    const pivotZ=modelBox.min.z;
    const oldMeshes=[];
    mapRoot.traverse(o=>{
-    if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'))oldMeshes.push(o);
+    if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'||/tree|palm/i.test(o.name)))oldMeshes.push(o);
    });
    if(!oldMeshes.length)throw new Error('مدل درخت‌های قدیمی در نقشه پیدا نشد');
    const allTrees=[];
    const cell=12.5,cellKey=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/3)+','+Math.floor(z/cell);
    for(const old of oldMeshes){
     const geo=old.geometry,pos=geo.attributes.position,idx=geo.index;
-    if(!pos||!idx)continue;
+    if(!pos)continue;
     old.updateWorldMatrix(true,false);
-    const quads=[];
-    for(let i=0;i+5<idx.count;i+=6){
-     const ids=[idx.getX(i),idx.getX(i+1),idx.getX(i+2),idx.getX(i+3),idx.getX(i+4),idx.getX(i+5)];
-     const unique=[...new Set(ids)];
+    const quads=[],vertexCount=idx?idx.count:pos.count;
+    for(let i=0;i+5<vertexCount;i+=6){
+     const ids=Array.from({length:6},(_,k)=>idx?idx.getX(i+k):i+k);
+     let unique=[...new Set(ids)];
+     if(!idx){const seen=new Set();unique=ids.filter(id=>{const p=pos;const key=[p.getX(id),p.getY(id),p.getZ(id)].map(v=>Math.round(v*1000)).join(',');if(seen.has(key))return false;seen.add(key);return true;});}
      if(unique.length!==4)continue;
      const pts=unique.map(id=>new THREE.Vector3().fromBufferAttribute(pos,id).applyMatrix4(old.matrixWorld));
      const mn=new THREE.Vector3(Infinity,Infinity,Infinity),mx=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
@@ -168,8 +169,8 @@ function replaceTreeCards(mapRoot){
 
 show('در حال شروع دانلود نقشه...<br><small>فایل نقشه حدود ۲۲٫۵ مگابایت است.</small>');loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e){if(e.lengthComputable&&e.total>0){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>'+ (e.loaded/1048576).toFixed(1)+' از '+(e.total/1048576).toFixed(1)+' مگابایت</small>');}else{show('در حال دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت<br><small>حجم کل از طرف سرور اعلام نشده؛ لطفاً صفحه را نبند</small>');}}},e=>{console.error('MAP LOAD ERROR:',e);show('بارگذاری نقشه ناموفق بود<br><small>'+((e&&e.message)?e.message:'خطای شبکه یا فایل نامعتبر')+'</small>');});
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
-let camYaw=0,camPitch=0.20,camDistance=3.8;
-const CAM_DEFAULT={yaw:0,pitch:0.20,distance:3.8};
+let camYaw=0,camPitch=0.16,camDistance=2.6;
+const CAM_DEFAULT={yaw:0,pitch:0.16,distance:2.6};
 const camPointers=new Map();
 let camLastX=0,camLastY=0,camPinch=0;
 
@@ -177,19 +178,19 @@ const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),forward=new THREE
 function groundHeightAt(x,z){if(!groundMeshes.length)return null;ray.set(new THREE.Vector3(x,200,z),down);ray.far=500;const hits=ray.intersectObjects(groundMeshes,false);return hits.length?hits[0].point.y:null;}
 function sampleTerrainPose(x,z,h){
  const fx=Math.sin(h),fz=Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);
- const fl=groundHeightAt(x+fx*.43-rx*.23,z+fz*.43-rz*.23);
- const fr=groundHeightAt(x+fx*.43+rx*.23,z+fz*.43+rz*.23);
- const rl=groundHeightAt(x-fx*.43-rx*.23,z-fz*.43-rz*.23);
- const rr=groundHeightAt(x-fx*.43+rx*.23,z-fz*.43+rz*.23);
+ const fl=groundHeightAt(x+fx*.30-rx*.16,z+fz*.30-rz*.16);
+ const fr=groundHeightAt(x+fx*.30+rx*.16,z+fz*.30+rz*.16);
+ const rl=groundHeightAt(x-fx*.30-rx*.16,z-fz*.30-rz*.16);
+ const rr=groundHeightAt(x-fx*.30+rx*.16,z-fz*.30+rz*.16);
  if([fl,fr,rl,rr].some(v=>v===null))return null;
  const front=(fl+fr)*.5,rear=(rl+rr)*.5,left=(fl+rl)*.5,right=(fr+rr)*.5;
- return {height:(fl+fr+rl+rr)*.25,pitch:Math.atan2(front-rear,.86),roll:Math.atan2(right-left,.46)};
+ return {height:(fl+fr+rl+rr)*.25,pitch:Math.atan2(front-rear,.60),roll:Math.atan2(right-left,.32)};
 }
 let terrainPitch=0,terrainRoll=0;
-function blockedAt(x,z){if(!obstacles.length)return false;const probe=new THREE.Box3(new THREE.Vector3(x-.18,car.position.y+.04,z-.42),new THREE.Vector3(x+.18,car.position.y+.48,z+.42));return obstacles.some(b=>probe.intersectsBox(b));}
+function blockedAt(x,z){if(!obstacles.length)return false;const probe=new THREE.Box3(new THREE.Vector3(x-.14,car.position.y+.03,z-.30),new THREE.Vector3(x+.14,car.position.y+.34,z+.30));return obstacles.some(b=>probe.intersectsBox(b));}
 function findSpawn(){const offsets=[[0,0],[0,3],[0,-3],[3,0],[-3,0],[0,6],[0,-6],[6,0],[-6,0],[4,4],[-4,4],[4,-4],[-4,-4],[0,10],[10,0],[-10,0],[0,-10]];for(const p of offsets){const x=p[0],z=8+p[1],y=groundHeightAt(x,z);if(y!==null){const oldY=car.position.y;car.position.y=y+.05;const hit=blockedAt(x,z);car.position.y=oldY;if(!hit)return {x,y:y+.05,z};}}return {x:0,y:groundHeightAt(0,8)??0,z:8};}
 function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheels=[];}
-function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.scene;carRoot.scale.setScalar(0.36);carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(o.isObject3D&&/^Wheel_/.test(o.name))wheels.push(o);});carRoot.updateMatrixWorld(true);const spawn=findSpawn();carRoot.position.set(spawn.x,spawn.y,spawn.z);carSpeed=0;heading=0;},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
+function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.scene;carRoot.scale.setScalar(0.18);carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(o.isObject3D&&/^Wheel_/.test(o.name))wheels.push(o);});carRoot.updateMatrixWorld(true);const spawn=findSpawn();carRoot.position.set(spawn.x,spawn.y,spawn.z);carSpeed=0;heading=0;},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
 function bindHold(id,fn){let e=document.getElementById(id);e.addEventListener('pointerdown',v=>{v.preventDefault();fn(true);e.classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>{fn(false);e.classList.remove('active');}));}
 bindHold('gas',v=>gas=v?1:0);bindHold('brake',v=>brake=v?1:0);bindHold('hand',v=>handbrake=v);bindHold('left',v=>steerInput=v?-1:(steerInput<0?0:steerInput));bindHold('right',v=>steerInput=v?1:(steerInput>0?0:steerInput));
@@ -216,7 +217,7 @@ canvas.addEventListener('pointermove',e=>{
  if(camPointers.size>=2){
   const pts=[...camPointers.values()];
   const gap=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.018,2.8,8);
+  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.018,1.8,6);
   camPinch=gap;
  }else if(cameraMode==='third'){
   camYaw-= (e.clientX-prev.x)*0.008;
@@ -237,7 +238,7 @@ let wheelPointer=null;wheelBtn.addEventListener('pointerdown',e=>{wheelPointer=e
 let last=performance.now(),frames=0,elapsed=0;
 function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;frames++;elapsed+=dt;if(elapsed>.7){document.getElementById('fps').textContent=Math.round(frames/elapsed);frames=0;elapsed=0;}
 if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25,carSpeed+10*dt);else if(braking){if(carSpeed>.4)carSpeed=Math.max(0,carSpeed-19*dt);else carSpeed=Math.max(-7,carSpeed-5*dt);}else carSpeed*=Math.pow(.985,dt*60);
-let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.06*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
+let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.12*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
 let nextX=car.position.x+dx,nextZ=car.position.z+dz,blocked=false;
 if(Math.abs(carSpeed)>.15){if(blockedAt(nextX,car.position.z)){nextX=car.position.x;blocked=true;}if(blockedAt(nextX,nextZ)){nextZ=car.position.z;blocked=true;}}
 let terrain=sampleTerrainPose(nextX,nextZ,heading);
