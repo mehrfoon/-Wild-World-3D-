@@ -71,10 +71,21 @@ let camLastX=0,camLastY=0,camPinch=0;
 
 const ray=new THREE.Raycaster(),down=new THREE.Vector3(0,-1,0),forward=new THREE.Vector3();
 function groundHeightAt(x,z){if(!groundMeshes.length)return null;ray.set(new THREE.Vector3(x,200,z),down);ray.far=500;const hits=ray.intersectObjects(groundMeshes,false);return hits.length?hits[0].point.y:null;}
+function sampleTerrainPose(x,z,h){
+ const fx=Math.sin(h),fz=Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h);
+ const fl=groundHeightAt(x+fx*.43-rx*.23,z+fz*.43-rz*.23);
+ const fr=groundHeightAt(x+fx*.43+rx*.23,z+fz*.43+rz*.23);
+ const rl=groundHeightAt(x-fx*.43-rx*.23,z-fz*.43-rz*.23);
+ const rr=groundHeightAt(x-fx*.43+rx*.23,z-fz*.43+rz*.23);
+ if([fl,fr,rl,rr].some(v=>v===null))return null;
+ const front=(fl+fr)*.5,rear=(rl+rr)*.5,left=(fl+rl)*.5,right=(fr+rr)*.5;
+ return {height:(fl+fr+rl+rr)*.25,pitch:Math.atan2(front-rear,.86),roll:Math.atan2(right-left,.46)};
+}
+let terrainPitch=0,terrainRoll=0;
 function blockedAt(x,z){if(!obstacles.length)return false;const probe=new THREE.Box3(new THREE.Vector3(x-.18,car.position.y+.04,z-.42),new THREE.Vector3(x+.18,car.position.y+.48,z+.42));return obstacles.some(b=>probe.intersectsBox(b));}
 function findSpawn(){const offsets=[[0,0],[0,3],[0,-3],[3,0],[-3,0],[0,6],[0,-6],[6,0],[-6,0],[4,4],[-4,4],[4,-4],[-4,-4],[0,10],[10,0],[-10,0],[0,-10]];for(const p of offsets){const x=p[0],z=8+p[1],y=groundHeightAt(x,z);if(y!==null){const oldY=car.position.y;car.position.y=y+.05;const hit=blockedAt(x,z);car.position.y=oldY;if(!hit)return {x,y:y+.05,z};}}return {x:0,y:groundHeightAt(0,8)??0,z:8};}
 function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheels=[];}
-function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.scene;carRoot.scale.setScalar(0.4);carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(o.isObject3D&&/^Wheel_/.test(o.name))wheels.push(o);});carRoot.updateMatrixWorld(true);const spawn=findSpawn();carRoot.position.set(spawn.x,spawn.y,spawn.z);carSpeed=0;heading=0;},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
+function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.scene;carRoot.scale.setScalar(0.4);carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(o.isObject3D&&/^Wheel_/.test(o.name))wheels.push(o);});carRoot.updateMatrixWorld(true);const spawn=findSpawn();carRoot.position.set(spawn.x,spawn.y,spawn.z);carSpeed=0;heading=0;},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
 function bindHold(id,fn){let e=document.getElementById(id);e.addEventListener('pointerdown',v=>{v.preventDefault();fn(true);e.classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,()=>{fn(false);e.classList.remove('active');}));}
 bindHold('gas',v=>gas=v?1:0);bindHold('brake',v=>brake=v?1:0);bindHold('hand',v=>handbrake=v);bindHold('left',v=>steerInput=v?-1:(steerInput<0?0:steerInput));bindHold('right',v=>steerInput=v?1:(steerInput>0?0:steerInput));
@@ -125,11 +136,21 @@ if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25
 let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.06*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
 let nextX=car.position.x+dx,nextZ=car.position.z+dz,blocked=false;
 if(Math.abs(carSpeed)>.15){if(blockedAt(nextX,car.position.z)){nextX=car.position.x;blocked=true;}if(blockedAt(nextX,nextZ)){nextZ=car.position.z;blocked=true;}}
-let nextGround=groundHeightAt(nextX,nextZ),currentGround=groundHeightAt(car.position.x,car.position.z);
-if(nextGround!==null&&currentGround!==null){let rise=nextGround-currentGround,allowedRise=Math.max(.12,Math.hypot(dx,dz)*.8);if(rise>allowedRise){nextX=car.position.x;nextZ=car.position.z;nextGround=currentGround;blocked=true;}}
+let terrain=sampleTerrainPose(nextX,nextZ,heading);
+let nextGround=terrain?terrain.height:null,currentGround=car.position.y-.04;
+if(nextGround!==null){let rise=nextGround-currentGround,allowedRise=Math.max(.12,Math.hypot(dx,dz)*.8);if(rise>allowedRise){nextX=car.position.x;nextZ=car.position.z;terrain=sampleTerrainPose(nextX,nextZ,heading);nextGround=terrain?terrain.height:null;blocked=true;}}
 car.position.x=nextX;car.position.z=nextZ;if(blocked)carSpeed=0;
-car.rotation.y=heading;wheels.forEach(w=>{w.rotation.x+=carSpeed*dt*1.8;});
-if(nextGround!==null){let targetY=nextGround+.04;car.position.y+=(targetY-car.position.y)*Math.min(1,dt*12);}
+wheels.forEach(w=>{w.rotation.x+=carSpeed*dt*1.8;});
+if(terrain){
+ const smooth=Math.min(1,dt*9);
+ car.position.y+=(terrain.height+.04-car.position.y)*Math.min(1,dt*12);
+ terrainPitch+=(terrain.pitch-terrainPitch)*smooth;
+ terrainRoll+=(terrain.roll-terrainRoll)*smooth;
+}else{
+ const relax=Math.min(1,dt*3);
+ terrainPitch*=1-relax;terrainRoll*=1-relax;
+}
+car.rotation.set(-terrainPitch,heading,terrainRoll,'YXZ');
 document.getElementById('speed').textContent=Math.round(Math.abs(carSpeed)*3.6).toLocaleString('fa-IR');
 if(cameraMode==='first'){
  const eye=new THREE.Vector3(car.position.x+Math.sin(heading)*.25,car.position.y+.72,car.position.z+Math.cos(heading)*.25);
