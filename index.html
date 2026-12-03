@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101820"><title>سایه شهر — نسخه آزمایشی</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Tahoma,Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Tahoma,Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}#startOverlay{position:fixed;inset:0;z-index:30;background:#071116ef;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}#startCard{max-width:330px;background:#14252c;border:1px solid #ffffff44;border-radius:18px;padding:22px;line-height:2}#startButton{display:block;margin:14px auto 0;background:#21a36b;color:white;border:0;border-radius:12px;padding:13px 24px;font:bold 15px Tahoma}#rotateNote{font-size:12px;color:#ffd98b}
 #hud{position:fixed;inset:0;pointer-events:none}.panel{background:#101820c9;border:1px solid #ffffff30;border-radius:12px;padding:8px 11px;font-size:12px}
 #brand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;font-weight:bold}#stats{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;gap:6px}
 #hint{position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-shadow:0 2px 4px #000}
@@ -45,13 +45,24 @@
 <div id="hint">نسخه آزمایشی ورود نقشه و خودروها</div>
 <button id="mode" class="topbtn">کنترل: دکمه‌ای</button><button id="cameraMode" class="topbtn">دوربین: سوم‌شخص</button>
 <select id="selector"><option value="Pride_131">پراید ۱۳۱</option><option value="Peugeot_405">پژو ۴۰۵</option><option value="Peugeot_Pars">پژو پارس</option><option value="Samand">سمند</option><option value="Dena">دنا</option><option value="Dena_Plus">دنا پلاس</option><option value="Police_Car">ماشین پلیس</option></select>
-<div id="message">در حال بارگذاری بازی...<br><small>لطفاً صبر کنید</small></div>
+<div id="message">در حال آماده‌سازی بازی...<br><small>دانلود نقشه سه‌بعدی</small></div><div id="startOverlay"><div id="startCard"><div style="font-size:22px;font-weight:bold">سایه‌ی شهر 3D</div><div>برای تجربه بهتر، بازی را افقی و تمام‌صفحه اجرا کن.</div><button id="startButton">شروع بازی</button><div id="rotateNote">با زدن شروع، تلاش می‌کنیم صفحه روی حالت افقی قفل شود.</div></div></div>
 <div id="controls">
 <div id="steer" class="cluster"><button id="left" class="ctrl round" aria-label="فرمان چپ"></button><button id="right" class="ctrl round" aria-label="فرمان راست"></button><button id="steerWheel" style="display:none">فرمان</button></div>
 <div id="pedals" class="cluster"><button id="hand" class="ctrl" aria-label="ترمز دستی"></button><div style="display:flex;flex-direction:row;direction:ltr;gap:8px"><button id="brake" class="ctrl" aria-label="ترمز و دنده عقب"></button><button id="gas" class="ctrl" aria-label="گاز"></button></div></div>
 </div></div>
 <script>
 (function(){window.onerror=function(m){show('خطای بازی<br><small>'+m+'</small>');};function show(t){var e=document.getElementById('message');if(e){e.innerHTML=t;e.style.display='block';}}window.show=show;})();
+(function(){
+ const overlay=document.getElementById('startOverlay'),btn=document.getElementById('startButton'),note=document.getElementById('rotateNote');
+ function sync(){if(window.matchMedia('(orientation: landscape)').matches){overlay.style.display='none';}else{note.textContent='گوشی را افقی بچرخان؛ بازی در حالت افقی نمایش داده می‌شود.';}}
+ btn.addEventListener('click',async()=>{
+  try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}
+  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){note.textContent='قفل خودکار در این مرورگر پشتیبانی نشد؛ گوشی را افقی بچرخان.';}
+  sync();
+ });
+ window.addEventListener('orientationchange',sync);window.addEventListener('resize',sync);
+ if(window.matchMedia('(orientation: landscape)').matches)overlay.style.display='none';
+})();
 function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('بارگذاری نشد: '+src));document.head.appendChild(s);});}
 (async()=>{
 try{
@@ -154,7 +165,7 @@ function replaceTreeCards(mapRoot){
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
 
-loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},undefined,e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
+loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e&&e.lengthComputable){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>لطفاً صفحه را نبند</small>');}},e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
 let camYaw=0,camPitch=0.20,camDistance=3.8;
 const CAM_DEFAULT={yaw:0,pitch:0.20,distance:3.8};
@@ -269,7 +280,7 @@ if(cameraMode==='first'){
 renderer.render(scene,camera);}
 camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-document.getElementById('message').innerHTML='نسخه رانندگی آماده شد<br><small>اگر نقشه یا ماشین نمایش داده نشد، فایل‌های GLB هنوز در مخزن نیستند.</small>';
+document.getElementById('message').innerHTML='در حال بارگذاری نقشه و خودرو...<br><small>در اولین ورود ممکن است کمی زمان ببرد.</small>';
 }catch(e){show('راه‌اندازی ناموفق<br><small>'+e.message+'</small>');}
 })();
 </script></body></html>
