@@ -164,14 +164,14 @@ function replaceTreeCards(mapRoot){
    console.info('3D tree replacement:',allTrees.length,'instances,',instanced.length,'batches');
    const msg=document.getElementById('message');
    if(msg){msg.innerHTML='درخت‌های سه‌بعدی بارگذاری شدند<br><small>'+allTrees.length+' درخت جایگزین شد</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درخت‌های سه‌بعدی'))msg.style.display='none';},2400);}
-  }catch(err){console.error('Tree replacement failed:',err);show('جایگزینی درخت‌ها انجام نشد<br><small>'+err.message+'</small>');}
+  }catch(err){console.error('Tree replacement failed; original map trees are kept:',err);const msg=document.getElementById('message');if(msg){msg.innerHTML='درختان اصلی نقشه حفظ شدند<br><small>بازی بدون جایگزینی درختان ادامه پیدا می‌کند</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درختان اصلی'))msg.style.display='none';},2600);}}
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
 
 show('در حال شروع دانلود نقشه...<br><small>فایل نقشه حدود ۲۲٫۵ مگابایت است.</small>');window.setLoadProgress(1,'در حال دانلود نقشه سه‌بعدی...');loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;window.mapReady=true;window.setLoadProgress(94,'نقشه آماده شد؛ در حال آماده‌سازی خودرو...');window.checkLoadReady();map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e){if(e.lengthComputable&&e.total>0){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>'+ (e.loaded/1048576).toFixed(1)+' از '+(e.total/1048576).toFixed(1)+' مگابایت</small>');window.setLoadProgress(p*0.94,'در حال دانلود نقشه: '+p+'٪');}else{show('در حال دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت<br><small>حجم کل از طرف سرور اعلام نشده؛ لطفاً صفحه را نبند</small>');window.setLoadProgress(Math.min(90,5+e.loaded/1048576*3),'دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت');}}},e=>{console.error('MAP LOAD ERROR:',e);show('بارگذاری نقشه ناموفق بود<br><small>'+((e&&e.message)?e.message:'خطای شبکه یا فایل نامعتبر')+'</small>');});
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
 let camYaw=0,camPitch=0.16,camDistance=2.6;
-const CAM_DEFAULT={yaw:0,pitch:0.16,distance:2.6};
+const CAM_DEFAULT={yaw:0,pitch:0.20,distance:1.25};
 const camPointers=new Map();
 let camLastX=0,camLastY=0,camPinch=0;
 
@@ -218,7 +218,7 @@ canvas.addEventListener('pointermove',e=>{
  if(camPointers.size>=2){
   const pts=[...camPointers.values()];
   const gap=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.018,1.8,6);
+  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.012,0.9,3.5);
   camPinch=gap;
  }else if(cameraMode==='third'){
   camYaw-= (e.clientX-prev.x)*0.008;
@@ -239,7 +239,7 @@ let wheelPointer=null;wheelBtn.addEventListener('pointerdown',e=>{wheelPointer=e
 let last=performance.now(),frames=0,elapsed=0;
 function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;frames++;elapsed+=dt;if(elapsed>.7){document.getElementById('fps').textContent=Math.round(frames/elapsed);frames=0;elapsed=0;}
 if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25,carSpeed+10*dt);else if(braking){if(carSpeed>.4)carSpeed=Math.max(0,carSpeed-19*dt);else carSpeed=Math.max(-7,carSpeed-5*dt);}else carSpeed*=Math.pow(.985,dt*60);
-let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.12*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
+let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.22*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
 let nextX=car.position.x+dx,nextZ=car.position.z+dz,blocked=false;
 if(Math.abs(carSpeed)>.15){if(blockedAt(nextX,car.position.z)){nextX=car.position.x;blocked=true;}if(blockedAt(nextX,nextZ)){nextZ=car.position.z;blocked=true;}}
 let terrain=sampleTerrainPose(nextX,nextZ,heading);
@@ -267,7 +267,7 @@ if(cameraMode==='first'){
   const a=1-Math.pow(.0005,dt);
   camYaw+=(CAM_DEFAULT.yaw-camYaw)*a;
   camPitch+=(CAM_DEFAULT.pitch-camPitch)*a;
-  camDistance+=(CAM_DEFAULT.distance-camDistance)*a;
+  /* Keep the player's zoom distance instead of forcing it far away while driving. */
  }
  const angle=heading+camYaw;
  const horizontal=Math.cos(camPitch)*camDistance;
