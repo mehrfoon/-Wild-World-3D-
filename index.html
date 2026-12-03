@@ -62,7 +62,99 @@ const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-pe
 scene.add(new THREE.HemisphereLight(0xdceeff,0x59604a,1.45));const sun=new THREE.DirectionalLight(0xffedcf,1.05);sun.position.set(-35,70,25);scene.add(sun);
 const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
 let map=null,groundMeshes=[],obstacles=[],floorY=0;const loader=new THREE.GLTFLoader();
-loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},undefined,e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
+function replaceTreeCards(mapRoot){
+ const treeLoader=new THREE.GLTFLoader();
+ treeLoader.load('./trees-low-poly.glb',treeGLTF=>{
+  try{
+   const sourceMeshes=[];
+   treeGLTF.scene.updateMatrixWorld(true);
+   treeGLTF.scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)sourceMeshes.push(o);});
+   if(!sourceMeshes.length)throw new Error('هندسه مدل درخت پیدا نشد');
+   const modelBox=new THREE.Box3().setFromObject(treeGLTF.scene);
+   const modelSize=modelBox.getSize(new THREE.Vector3());
+   if(modelSize.z<1||modelSize.x<1||modelSize.y<1)throw new Error('ابعاد مدل درخت معتبر نیست');
+   const pivotX=(modelBox.min.x+modelBox.max.x)*.5;
+   const pivotY=(modelBox.min.y+modelBox.max.y)*.5;
+   const pivotZ=modelBox.min.z;
+   const oldMeshes=[];
+   mapRoot.traverse(o=>{
+    if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'))oldMeshes.push(o);
+   });
+   if(!oldMeshes.length)throw new Error('مدل درخت‌های قدیمی در نقشه پیدا نشد');
+   const allTrees=[];
+   const cell=12.5,cellKey=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/3)+','+Math.floor(z/cell);
+   for(const old of oldMeshes){
+    const geo=old.geometry,pos=geo.attributes.position,idx=geo.index;
+    if(!pos||!idx)continue;
+    old.updateWorldMatrix(true,false);
+    const quads=[];
+    for(let i=0;i+5<idx.count;i+=6){
+     const ids=[idx.getX(i),idx.getX(i+1),idx.getX(i+2),idx.getX(i+3),idx.getX(i+4),idx.getX(i+5)];
+     const unique=[...new Set(ids)];
+     if(unique.length!==4)continue;
+     const pts=unique.map(id=>new THREE.Vector3().fromBufferAttribute(pos,id).applyMatrix4(old.matrixWorld));
+     const mn=new THREE.Vector3(Infinity,Infinity,Infinity),mx=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
+     pts.forEach(p=>{mn.min(p);mx.max(p);});
+     quads.push({c:mn.clone().add(mx).multiplyScalar(.5),mn,mx});
+    }
+    const parent=quads.map((q,i)=>i),find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+    const join=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
+    const buckets=new Map();
+    quads.forEach((q,i)=>{
+     const cx=Math.floor(q.c.x/cell),cy=Math.floor(q.c.y/3),cz=Math.floor(q.c.z/cell);
+     for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)for(let z=cz-1;z<=cz+1;z++){
+      const list=buckets.get(x+','+y+','+z);
+      if(!list)continue;
+      for(const j of list){const p=quads[j].c,dx=p.x-q.c.x,dy=p.y-q.c.y,dz=p.z-q.c.z;if(dx*dx+dz*dz<cell*cell&&Math.abs(dy)<3)join(i,j);}
+     }
+     const key=cellKey(q.c.x,q.c.y,q.c.z);
+     if(!buckets.has(key))buckets.set(key,[]);
+     buckets.get(key).push(i);
+    });
+    const groups=new Map();
+    quads.forEach((q,i)=>{const r=find(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(q);});
+    groups.forEach(group=>{
+     const mn=new THREE.Vector3(Infinity,Infinity,Infinity),mx=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
+     group.forEach(q=>{mn.min(q.mn);mx.max(q.mx);});
+     const height=mx.y-mn.y,width=Math.max(mx.x-mn.x,mx.z-mn.z);
+     if(height<2||width<1)return;
+     allTrees.push({x:(mn.x+mx.x)*.5,y:mn.y,z:(mn.z+mx.z)*.5,height,width});
+    });
+   }
+   if(!allTrees.length)throw new Error('موقعیت درخت‌ها استخراج نشد');
+   const up=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
+   const dummy=new THREE.Object3D();
+   const instanced=[];
+   sourceMeshes.forEach(source=>{
+    const geometry=source.geometry.clone();
+    geometry.applyMatrix4(source.matrixWorld);
+    geometry.translate(-pivotX,-pivotY,-pivotZ);
+    const batch=new THREE.InstancedMesh(geometry,source.material,allTrees.length);
+    batch.name='3D_Trees_'+source.name;
+    batch.castShadow=false;batch.receiveShadow=false;
+    allTrees.forEach((t,i)=>{
+     const yaw=((i*2.3999632297)% (Math.PI*2));
+     const qYaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw);
+     dummy.position.set(t.x,t.y,t.z);
+     dummy.quaternion.copy(qYaw).multiply(up);
+     dummy.scale.set(t.width/modelSize.x,t.width/modelSize.y,t.height/modelSize.z);
+     dummy.updateMatrix();
+     batch.setMatrixAt(i,dummy.matrix);
+    });
+    batch.instanceMatrix.needsUpdate=true;
+    batch.computeBoundingSphere();
+    scene.add(batch);
+    instanced.push(batch);
+   });
+   oldMeshes.forEach(o=>{o.visible=false;});
+   console.info('3D tree replacement:',allTrees.length,'instances,',instanced.length,'batches');
+   const msg=document.getElementById('message');
+   if(msg){msg.innerHTML='درخت‌های سه‌بعدی بارگذاری شدند<br><small>'+allTrees.length+' درخت جایگزین شد</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درخت‌های سه‌بعدی'))msg.style.display='none';},2400);}
+  }catch(err){console.error('Tree replacement failed:',err);show('جایگزینی درخت‌ها انجام نشد<br><small>'+err.message+'</small>');}
+ },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
+}
+
+loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},undefined,e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
 let camYaw=0,camPitch=0.20,camDistance=3.8;
 const CAM_DEFAULT={yaw:0,pitch:0.20,distance:3.8};
