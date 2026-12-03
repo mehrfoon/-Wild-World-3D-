@@ -166,7 +166,7 @@ function replaceTreeCards(mapRoot){
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
 
-loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e&&e.lengthComputable){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>لطفاً صفحه را نبند</small>');}},e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
+loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e){if(e.lengthComputable&&e.total>0){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>'+ (e.loaded/1048576).toFixed(1)+' از '+(e.total/1048576).toFixed(1)+' مگابایت</small>');}else{show('در حال دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت<br><small>حجم کل از طرف سرور اعلام نشده؛ لطفاً صفحه را نبند</small>');}}},e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
 let camYaw=0,camPitch=0.20,camDistance=3.8;
 const CAM_DEFAULT={yaw:0,pitch:0.20,distance:3.8};
@@ -281,7 +281,7 @@ if(cameraMode==='first'){
 renderer.render(scene,camera);}
 camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
-document.getElementById('message').innerHTML='در حال بارگذاری نقشه و خودرو...<br><small>در اولین ورود ممکن است کمی زمان ببرد.</small>';
+document.getElementById('message').innerHTML='در حال اتصال و دریافت نقشه...<br><small>لطفاً صفحه را باز نگه دار.</small>';
 }catch(e){show('راه‌اندازی ناموفق<br><small>'+e.message+'</small>');}
 })();
 </script></body></html>
