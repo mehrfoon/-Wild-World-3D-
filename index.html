@@ -64,8 +64,8 @@ const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshSta
 let map=null,groundMeshes=[],obstacles=[],floorY=0;const loader=new THREE.GLTFLoader();
 loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;map.scale.setScalar(1/12);scene.add(map);map.updateMatrixWorld(true);scene.remove(fallback);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||(s.x>8&&s.z>8&&s.y<18))groundMeshes.push(o);else if(/rock|stone|boulder|wall|building|house|obstacle|cliff/i.test(o.name)&&s.y>0.35&&s.x<12&&s.z<12)obstacles.push(b);});show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},undefined,e=>show('فایل نقشه پیدا نشد<br><small>iran-open-world-optimized.glb را در ریشه مخزن قرار دهید</small>'));
 let car=null,carRoot=null,wheels=[],carSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
-let camYaw=0,camPitch=0.20,camDistance=6.5;
-const CAM_DEFAULT={yaw:0,pitch:0.20,distance:6.5};
+let camYaw=0,camPitch=0.20,camDistance=3.8;
+const CAM_DEFAULT={yaw:0,pitch:0.20,distance:3.8};
 const camPointers=new Map();
 let camLastX=0,camLastY=0,camPinch=0;
 
@@ -112,7 +112,7 @@ canvas.addEventListener('pointermove',e=>{
  if(camPointers.size>=2){
   const pts=[...camPointers.values()];
   const gap=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.018,4.5,10);
+  if(camPinch>0)camDistance=THREE.MathUtils.clamp(camDistance-(gap-camPinch)*0.018,2.8,8);
   camPinch=gap;
  }else if(cameraMode==='third'){
   camYaw-= (e.clientX-prev.x)*0.008;
