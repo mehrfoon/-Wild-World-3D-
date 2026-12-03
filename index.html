@@ -52,6 +52,7 @@
 </div></div>
 <script>
 (function(){window.onerror=function(m){show('خطای بازی<br><small>'+m+'</small>');};function show(t){var e=document.getElementById('message');if(e){e.innerHTML=t;e.style.display='block';}}window.show=show;})();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Asset cache unavailable',e)));}
 (function(){
  const overlay=document.getElementById('startOverlay'),btn=document.getElementById('startButton'),note=document.getElementById('rotateNote');
  function sync(){if(window.matchMedia('(orientation: landscape)').matches){overlay.style.display='none';}else{note.textContent='گوشی را افقی بچرخان؛ بازی در حالت افقی نمایش داده می‌شود.';}}
