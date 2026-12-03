@@ -1,0 +1,17 @@
+const CACHE='shahr-v1';
+self.addEventListener('install',event=>{self.skipWaiting();});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
+self.addEventListener('fetch',event=>{
+ const req=event.request;
+ if(req.method!=='GET'||new URL(req.url).origin!==self.location.origin)return;
+ const path=new URL(req.url).pathname;
+ if(!/\\.(glb|js|png|jpg|jpeg|webp|css|html)$/i.test(path))return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const cached=await cache.match(req);
+  if(cached)return cached;
+  const response=await fetch(req);
+  if(response.ok&&response.type!=='opaque'){try{await cache.put(req,response.clone());}catch(e){}}
+  return response;
+ })());
+});
