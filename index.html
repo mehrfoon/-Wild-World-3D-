@@ -95,7 +95,7 @@ function replaceTreeCards(mapRoot){
    });
    if(!oldMeshes.length)throw new Error('مدل درخت‌های قدیمی در نقشه پیدا نشد');
    const allTrees=[];
-   const cell=12.5,cellKey=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/3)+','+Math.floor(z/cell);
+   const cell=0.9,cellKey=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/1.5)+','+Math.floor(z/cell);
    for(const old of oldMeshes){
     const geo=old.geometry,pos=geo.attributes.position,idx=geo.index;
     if(!pos)continue;
@@ -119,7 +119,7 @@ function replaceTreeCards(mapRoot){
      for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)for(let z=cz-1;z<=cz+1;z++){
       const list=buckets.get(x+','+y+','+z);
       if(!list)continue;
-      for(const j of list){const p=quads[j].c,dx=p.x-q.c.x,dy=p.y-q.c.y,dz=p.z-q.c.z;if(dx*dx+dz*dz<cell*cell&&Math.abs(dy)<3)join(i,j);}
+      for(const j of list){const p=quads[j].c,dx=p.x-q.c.x,dy=p.y-q.c.y,dz=p.z-q.c.z;if(dx*dx+dz*dz<cell*cell&&Math.abs(dy)<1.5)join(i,j);}
      }
      const key=cellKey(q.c.x,q.c.y,q.c.z);
      if(!buckets.has(key))buckets.set(key,[]);
