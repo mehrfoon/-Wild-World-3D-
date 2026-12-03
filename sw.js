@@ -1,4 +1,4 @@
-const CACHE='shahr-v1';
+const CACHE='shahr-v2';
 self.addEventListener('install',event=>{self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim();})());});
 self.addEventListener('fetch',event=>{
@@ -8,6 +8,11 @@ self.addEventListener('fetch',event=>{
  if(!/\\.(glb|js|png|jpg|jpeg|webp|css|html)$/i.test(path))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
+  const isHtml=/\\.html$/i.test(path)||path.endsWith('/');
+  if(isHtml){
+   try{const response=await fetch(req);if(response.ok)await cache.put(req,response.clone());return response;}
+   catch(e){const cached=await cache.match(req);if(cached)return cached;throw e;}
+  }
   const cached=await cache.match(req);
   if(cached)return cached;
   const response=await fetch(req);
