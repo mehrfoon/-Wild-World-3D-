@@ -290,8 +290,8 @@ modeBtn.onclick=()=>{controlMode=controlMode==='buttons'?'wheel':'buttons';modeB
 let wheelPointer=null;wheelBtn.addEventListener('pointerdown',e=>{wheelPointer=e.pointerId;wheelBtn.setPointerCapture(wheelPointer);});wheelBtn.addEventListener('pointermove',e=>{if(e.pointerId===wheelPointer){let r=wheelBtn.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2);steerInput=THREE.MathUtils.clamp(x,-1,1);}});['pointerup','pointercancel'].forEach(t=>wheelBtn.addEventListener(t,()=>{wheelPointer=null;steerInput=0;}));
 let last=performance.now(),frames=0,elapsed=0;
 function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;frames++;elapsed+=dt;if(elapsed>.7){document.getElementById('fps').textContent=Math.round(frames/elapsed);frames=0;elapsed=0;}
-if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25,carSpeed+10*dt);else if(braking){if(carSpeed>.4)carSpeed=Math.max(0,carSpeed-19*dt);else carSpeed=Math.max(-7,carSpeed-5*dt);}else carSpeed*=Math.pow(.985,dt*60);
-let grip=handbrake?.35:1;heading+=steerInput*carSpeed*.374*grip*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
+if(car){let accelerating=gas,braking=brake; if(accelerating)carSpeed=Math.min(25,carSpeed+10*dt);else if(braking){if(carSpeed>.4)carSpeed=Math.max(0,carSpeed-19*dt);else carSpeed=Math.max(-7,carSpeed-5*dt);}else if(handbrake){carSpeed*=Math.pow(.94,dt*60);}else carSpeed*=Math.pow(.985,dt*60);
+const speedRatio=Math.min(Math.abs(carSpeed)/25,1);const steerRate=.90-.48*speedRatio;const handbrakeTurn=handbrake?1.35:1;if(Math.abs(carSpeed)>.15)heading+=steerInput*Math.sign(carSpeed)*steerRate*handbrakeTurn*dt;let dx=Math.sin(heading)*carSpeed*dt,dz=Math.cos(heading)*carSpeed*dt;
 let nextX=car.position.x+dx,nextZ=car.position.z+dz,blocked=false;
 if(Math.abs(carSpeed)>.15){if(blockedAt(nextX,car.position.z)){nextX=car.position.x;blocked=true;}if(blockedAt(nextX,nextZ)){nextZ=car.position.z;blocked=true;}}
 let terrain=sampleTerrainPose(nextX,nextZ,heading);
