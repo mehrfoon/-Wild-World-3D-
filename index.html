@@ -78,7 +78,7 @@ let map=null,groundMeshes=[],obstacles=[],floorY=0;const loader=new THREE.GLTFLo
 function replaceTreeCards(mapRoot){
  const treeLoader=new THREE.GLTFLoader();
  treeLoader.load('./trees-low-poly.glb',treeGLTF=>{
-  const oldMeshes=[];
+  const oldMeshes=[],created=[];
   try{
    treeGLTF.scene.updateMatrixWorld(true);
    const sourceMeshes=[];
@@ -165,7 +165,7 @@ function replaceTreeCards(mapRoot){
     }
     expanded.dispose();
    });
-   const dummy=new THREE.Object3D(),created=[];
+   const dummy=new THREE.Object3D();
    variants.forEach((variant,index)=>{
     if(!variant.parts.length)throw new Error('هندسه گونه درخت '+(index+1)+' ساخته نشد');
     const size=variant.max.clone().sub(variant.min);
@@ -205,6 +205,7 @@ function replaceTreeCards(mapRoot){
    if(msg){msg.innerHTML='درخت‌های سه‌بعدی جایگزین شدند<br><small>'+placements[0].length+' نخل و '+placements[1].length+' درخت</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درخت‌های سه‌بعدی'))msg.style.display='none';},3200);}
   }catch(err){
    console.error('Tree replacement failed:',err);
+   created.forEach(o=>{scene.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose&&m.dispose());}});
    oldMeshes.forEach(o=>{o.visible=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.map){m.alphaTest=0.35;m.transparent=false;m.depthWrite=true;m.needsUpdate=true;}});});
    const msg=document.getElementById('message');
    if(msg){msg.innerHTML='جایگزینی سه‌بعدی درخت‌ها ناموفق بود<br><small>'+String(err&&err.message||err)+'</small>';msg.style.display='block';}
