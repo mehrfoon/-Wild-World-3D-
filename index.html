@@ -78,50 +78,47 @@ let map=null,groundMeshes=[],obstacles=[],floorY=0;const loader=new THREE.GLTFLo
 function replaceTreeCards(mapRoot){
  const treeLoader=new THREE.GLTFLoader();
  treeLoader.load('./trees-low-poly.glb',treeGLTF=>{
+  const oldMeshes=[];
   try{
-   const sourceMeshes=[];
    treeGLTF.scene.updateMatrixWorld(true);
+   const sourceMeshes=[];
    treeGLTF.scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)sourceMeshes.push(o);});
    if(!sourceMeshes.length)throw new Error('هندسه مدل درخت پیدا نشد');
-   const modelBox=new THREE.Box3().setFromObject(treeGLTF.scene);
-   const modelSize=modelBox.getSize(new THREE.Vector3());
-   if(modelSize.z<1||modelSize.x<1||modelSize.y<1)throw new Error('ابعاد مدل درخت معتبر نیست');
-   const pivotX=(modelBox.min.x+modelBox.max.x)*.5;
-   const pivotY=(modelBox.min.y+modelBox.max.y)*.5;
-   const pivotZ=modelBox.min.z;
-   const oldMeshes=[];
+
    mapRoot.traverse(o=>{
-    if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'||/tree|palm/i.test(o.name)))oldMeshes.push(o);
+    if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'))oldMeshes.push(o);
    });
-   if(!oldMeshes.length)throw new Error('مدل درخت‌های قدیمی در نقشه پیدا نشد');
-   const allTrees=[];
-   const cell=0.9,cellKey=(x,y,z)=>Math.floor(x/cell)+','+Math.floor(y/1.5)+','+Math.floor(z/cell);
-   for(const old of oldMeshes){
+   if(oldMeshes.length!==2)throw new Error('مش‌های اصلی درخت پیدا نشدند: '+oldMeshes.length);
+
+   const placements=[[],[]];
+   const cell=0.9;
+   oldMeshes.forEach(old=>{
+    const variant=old.name==='Combined_mesh_palm_tree_1_0'?0:1;
     const geo=old.geometry,pos=geo.attributes.position,idx=geo.index;
-    if(!pos)continue;
+    if(!pos) return;
     old.updateWorldMatrix(true,false);
     const quads=[],vertexCount=idx?idx.count:pos.count;
     for(let i=0;i+5<vertexCount;i+=6){
      const ids=Array.from({length:6},(_,k)=>idx?idx.getX(i+k):i+k);
-     let unique=[...new Set(ids)];
-     if(!idx){const seen=new Set();unique=ids.filter(id=>{const p=pos;const key=[p.getX(id),p.getY(id),p.getZ(id)].map(v=>Math.round(v*1000)).join(',');if(seen.has(key))return false;seen.add(key);return true;});}
+     const unique=[...new Set(ids)];
      if(unique.length!==4)continue;
      const pts=unique.map(id=>new THREE.Vector3().fromBufferAttribute(pos,id).applyMatrix4(old.matrixWorld));
      const mn=new THREE.Vector3(Infinity,Infinity,Infinity),mx=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
      pts.forEach(p=>{mn.min(p);mx.max(p);});
      quads.push({c:mn.clone().add(mx).multiplyScalar(.5),mn,mx});
     }
-    const parent=quads.map((q,i)=>i),find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+    const parent=quads.map((q,i)=>i);
+    const find=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
     const join=(a,b)=>{a=find(a);b=find(b);if(a!==b)parent[b]=a;};
     const buckets=new Map();
     quads.forEach((q,i)=>{
-     const cx=Math.floor(q.c.x/cell),cy=Math.floor(q.c.y/3),cz=Math.floor(q.c.z/cell);
+     const cx=Math.floor(q.c.x/cell),cy=Math.floor(q.c.y/1.5),cz=Math.floor(q.c.z/cell);
      for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++)for(let z=cz-1;z<=cz+1;z++){
       const list=buckets.get(x+','+y+','+z);
       if(!list)continue;
       for(const j of list){const p=quads[j].c,dx=p.x-q.c.x,dy=p.y-q.c.y,dz=p.z-q.c.z;if(dx*dx+dz*dz<cell*cell&&Math.abs(dy)<1.5)join(i,j);}
      }
-     const key=cellKey(q.c.x,q.c.y,q.c.z);
+     const key=cx+','+cy+','+cz;
      if(!buckets.has(key))buckets.set(key,[]);
      buckets.get(key).push(i);
     });
@@ -131,40 +128,87 @@ function replaceTreeCards(mapRoot){
      const mn=new THREE.Vector3(Infinity,Infinity,Infinity),mx=new THREE.Vector3(-Infinity,-Infinity,-Infinity);
      group.forEach(q=>{mn.min(q.mn);mx.max(q.mx);});
      const height=mx.y-mn.y,width=Math.max(mx.x-mn.x,mx.z-mn.z);
-     if(height<2||width<1)return;
-     allTrees.push({x:(mn.x+mx.x)*.5,y:mn.y,z:(mn.z+mx.z)*.5,height,width});
+     if(height<1.2||width<0.45)return;
+     placements[variant].push({x:(mn.x+mx.x)*.5,y:mn.y,z:(mn.z+mx.z)*.5,height,width});
     });
-   }
-   if(!allTrees.length)throw new Error('موقعیت درخت‌ها استخراج نشد');
-   const up=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);
-   const dummy=new THREE.Object3D();
-   const instanced=[];
-   sourceMeshes.forEach(source=>{
-    const geometry=source.geometry.clone();
-    geometry.applyMatrix4(source.matrixWorld);
-    geometry.translate(-pivotX,-pivotY,-pivotZ);
-    const batch=new THREE.InstancedMesh(geometry,source.material,allTrees.length);
-    batch.name='3D_Trees_'+source.name;
-    batch.castShadow=false;batch.receiveShadow=false;
-    allTrees.forEach((t,i)=>{
-     const yaw=((i*2.3999632297)% (Math.PI*2));
-     const qYaw=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),yaw);
-     dummy.position.set(t.x,t.y,t.z);
-     dummy.quaternion.copy(qYaw).multiply(up);
-     dummy.scale.set(t.width/modelSize.x,t.width/modelSize.y,t.height/modelSize.z);
-     dummy.updateMatrix();
-     batch.setMatrixAt(i,dummy.matrix);
-    });
-    batch.instanceMatrix.needsUpdate=true;
-    batch.computeBoundingSphere();
-    scene.add(batch);
-    instanced.push(batch);
    });
+   if(!placements[0].length||!placements[1].length)throw new Error('موقعیت درخت‌ها استخراج نشد: '+placements.map(a=>a.length).join('/'));
+
+   // The source GLB already converts its Z-up model to Three.js Y-up in its root node.
+   // Split its two side-by-side tree variants at their midpoint, then build one pivoted template per variant.
+   const variants=[{parts:[],min:new THREE.Vector3(Infinity,Infinity,Infinity),max:new THREE.Vector3(-Infinity,-Infinity,-Infinity)},
+                   {parts:[],min:new THREE.Vector3(Infinity,Infinity,Infinity),max:new THREE.Vector3(-Infinity,-Infinity,-Infinity)}];
+   const splitX=7.25;
+   sourceMeshes.forEach(source=>{
+    const expanded=source.geometry.toNonIndexed();
+    const attrs=expanded.attributes;
+    const pos=attrs.position;
+    for(let variant=0;variant<2;variant++){
+     const arrays={};
+     Object.keys(attrs).forEach(name=>arrays[name]=[]);
+     for(let i=0;i+2<pos.count;i+=3){
+      const centerX=(pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3;
+      if((variant===0&&centerX>=splitX)||(variant===1&&centerX<splitX))continue;
+      Object.keys(attrs).forEach(name=>{
+       const a=attrs[name],out=arrays[name];
+       for(let v=0;v<3;v++)for(let k=0;k<a.itemSize;k++)out.push(a.array[(i+v)*a.itemSize+k]);
+      });
+     }
+     if(!arrays.position.length)continue;
+     const part=new THREE.BufferGeometry();
+     Object.keys(arrays).forEach(name=>part.setAttribute(name,new THREE.BufferAttribute(new Float32Array(arrays[name]),attrs[name].itemSize,attrs[name].normalized)));
+     part.applyMatrix4(source.matrixWorld);
+     part.computeBoundingBox();
+     variants[variant].min.min(part.boundingBox.min);
+     variants[variant].max.max(part.boundingBox.max);
+     variants[variant].parts.push({geometry:part,material:source.material});
+    }
+    expanded.dispose();
+   });
+   const dummy=new THREE.Object3D(),created=[];
+   variants.forEach((variant,index)=>{
+    if(!variant.parts.length)throw new Error('هندسه گونه درخت '+(index+1)+' ساخته نشد');
+    const size=variant.max.clone().sub(variant.min);
+    const modelHeight=size.y;
+    if(modelHeight<1)throw new Error('ارتفاع مدل درخت معتبر نیست: '+modelHeight);
+    const pivot=new THREE.Vector3((variant.min.x+variant.max.x)*.5,variant.min.y,(variant.min.z+variant.max.z)*.5);
+    const treeScale=placements[index].reduce((sum,t)=>sum+t.height,0)/placements[index].length/modelHeight;
+    if(!Number.isFinite(treeScale)||treeScale<=0)throw new Error('مقیاس درخت معتبر نیست');
+    variant.parts.forEach(part=>{
+     const geometry=part.geometry.clone();
+     geometry.translate(-pivot.x,-pivot.y,-pivot.z);
+     const material=part.material.clone();
+     if(material.transparent){material.transparent=false;material.alphaTest=0.18;material.depthWrite=true;}
+     const batch=new THREE.InstancedMesh(geometry,material,placements[index].length);
+     batch.name='3D_Trees_Variant_'+index;
+     batch.castShadow=false;batch.receiveShadow=false;
+     placements[index].forEach((t,i)=>{
+      const yaw=(i*2.3999632297)%(Math.PI*2);
+      dummy.position.set(t.x,t.y,t.z);
+      dummy.rotation.set(0,yaw,0);
+      const scale=t.height/modelHeight;
+      dummy.scale.setScalar(scale);
+      dummy.updateMatrix();
+      batch.setMatrixAt(i,dummy.matrix);
+     });
+     batch.instanceMatrix.needsUpdate=true;
+     batch.computeBoundingSphere();
+     scene.add(batch);
+     created.push(batch);
+     part.geometry.dispose();
+    });
+   });
+   if(!created.length)throw new Error('ساخت درخت‌های سه‌بعدی ناموفق بود');
    oldMeshes.forEach(o=>{o.visible=false;});
-   console.info('3D tree replacement:',allTrees.length,'instances,',instanced.length,'batches');
+   console.info('3D tree replacement complete:',placements.map(a=>a.length),'trees; batches:',created.length);
    const msg=document.getElementById('message');
-   if(msg){msg.innerHTML='درخت‌های سه‌بعدی بارگذاری شدند<br><small>'+allTrees.length+' درخت جایگزین شد</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درخت‌های سه‌بعدی'))msg.style.display='none';},2400);}
-  }catch(err){console.error('Tree replacement failed; original map trees are kept:',err);const msg=document.getElementById('message');if(msg){msg.innerHTML='درختان اصلی نقشه حفظ شدند<br><small>بازی بدون جایگزینی درختان ادامه پیدا می‌کند</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درختان اصلی'))msg.style.display='none';},2600);}}
+   if(msg){msg.innerHTML='درخت‌های سه‌بعدی جایگزین شدند<br><small>'+placements[0].length+' نخل و '+placements[1].length+' درخت</small>';msg.style.display='block';setTimeout(()=>{if(msg.textContent.includes('درخت‌های سه‌بعدی'))msg.style.display='none';},3200);}
+  }catch(err){
+   console.error('Tree replacement failed:',err);
+   oldMeshes.forEach(o=>{o.visible=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.map){m.alphaTest=0.35;m.transparent=false;m.depthWrite=true;m.needsUpdate=true;}});});
+   const msg=document.getElementById('message');
+   if(msg){msg.innerHTML='جایگزینی سه‌بعدی درخت‌ها ناموفق بود<br><small>'+String(err&&err.message||err)+'</small>';msg.style.display='block';}
+  }
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
 
