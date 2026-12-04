@@ -192,7 +192,7 @@ function replaceTreeCards(mapRoot){
       batch.setMatrixAt(i,dummy.matrix);
      });
      batch.instanceMatrix.needsUpdate=true;
-     batch.computeBoundingSphere();
+     batch.frustumCulled=false;
      scene.add(batch);
      created.push(batch);
      part.geometry.dispose();
