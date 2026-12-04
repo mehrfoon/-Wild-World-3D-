@@ -207,8 +207,15 @@ function replaceTreeCards(mapRoot){
    console.error('Tree replacement failed:',err);
    created.forEach(o=>{scene.remove(o);if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose&&m.dispose());}});
    oldMeshes.forEach(o=>{o.visible=true;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.map){m.alphaTest=0.35;m.transparent=false;m.depthWrite=true;m.needsUpdate=true;}});});
-   const msg=document.getElementById('message');
-   if(msg){msg.innerHTML='جایگزینی سه‌بعدی درخت‌ها ناموفق بود<br><small>'+String(err&&err.message||err)+'</small>';msg.style.display='block';}
+   let panel=document.getElementById('treeErrorDebug');
+   if(!panel){
+    panel=document.createElement('div');
+    panel.id='treeErrorDebug';
+    panel.style.cssText='position:fixed;z-index:999999;top:10px;left:10px;right:10px;max-height:45vh;overflow:auto;background:#260b0b;color:#fff;border:2px solid #ff4545;border-radius:10px;padding:14px;font:14px monospace;white-space:pre-wrap;direction:ltr;text-align:left;';
+    document.body.appendChild(panel);
+   }
+   panel.textContent='TREE REPLACEMENT ERROR\n'+String(err&&err.stack||err&&err.message||err);
+   panel.style.display='block';
   }
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
