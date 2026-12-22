@@ -47,7 +47,7 @@
 /* Cinematic main menu */
 #mainMenu{position:fixed;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,#174b3a55 0%,transparent 42%),linear-gradient(125deg,#050a09b8,#0716118c 55%,#020605a8);backdrop-filter:blur(1px);color:#f2fff8}
 .menuShowcase{position:absolute;z-index:4;right:2%;top:27%;width:66%;height:54%;border:1px solid #6be4a477;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
-.menuShowcase:after{content:"";position:absolute;inset:12px;border:1px solid #a3f6c51c;border-radius:18px}
+.menuShowcase:after{content:"";position:absolute;z-index:3;inset:12px;border:1px solid #a3f6c51c;border-radius:18px;pointer-events:none}.menuShowcase canvas{position:absolute!important;z-index:1;inset:0;width:100%!important;height:100%!important;pointer-events:auto!important}
 .menuShowcase span{position:absolute;top:18px;left:20px;color:#8ce9b7;font:10px Arial;letter-spacing:3px;text-shadow:0 2px 8px #000}
 .menuShell{z-index:1}
 #mainMenu{background:#030706!important;backdrop-filter:none!important}.menuPage{background:#030706!important;backdrop-filter:none!important}
@@ -87,7 +87,7 @@ body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart
   <div class="menuPages" id="homePage">
    <button class="menuBtn primary" id="menuStart">شروع بازی <span>←</span></button>
    <button class="menuBtn" id="menuCars">انتخاب ماشین</button>
-   <button class="menuBtn" id="menuSettings">تنظیمات</button><button class="menuBtn" id="menuRestart">شروع مجدد از نقطه شروع</button>
+   <button class="menuBtn" id="menuSettings">تنظیمات</button>
   </div>
   <div class="menuFooter">OPEN WORLD • THREE DIMENSIONAL EXPERIENCE</div>
   <section class="menuPage" id="carsPage">
@@ -408,11 +408,11 @@ function setGarageViewport(enabled){
  if(enabled){
   if(renderer.domElement.parentElement!==showcase)showcase.appendChild(renderer.domElement);
   const w=Math.max(1,showcase.clientWidth),h=Math.max(1,showcase.clientHeight);
-  renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+  renderer.domElement.style.position='absolute';renderer.domElement.style.inset='0';renderer.domElement.style.zIndex='1';renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';renderer.domElement.style.pointerEvents='auto';
   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
  }else{
   if(renderer.domElement.parentElement!==root)root.appendChild(renderer.domElement);
-  renderer.domElement.style.width='';renderer.domElement.style.height='';
+  renderer.domElement.style.position='';renderer.domElement.style.inset='';renderer.domElement.style.zIndex='';renderer.domElement.style.pointerEvents='';renderer.domElement.style.width='';renderer.domElement.style.height='';
   renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
  }
 }
@@ -497,7 +497,6 @@ document.getElementById('menuStart').onclick=()=>{
 };
 document.getElementById('menuCars').onclick=()=>{buildCarList();showMenuPage('cars');};
 document.getElementById('menuSettings').onclick=()=>showMenuPage('settings');
-document.getElementById('menuRestart').onclick=()=>{menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';if(map)map.visible=true;respawnCar();};
 document.getElementById('openMenu').onclick=()=>{showMenuPage('home');openMainMenu();};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showMenuPage('home'));
 document.getElementById('selectCar').onclick=()=>{selectedCarId=previewCarId;showMenuPage('home');document.getElementById('menuStart').textContent='شروع بازی — '+carNames[selectedCarId];};
