@@ -46,7 +46,7 @@
 
 /* Cinematic main menu */
 #mainMenu{position:fixed;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,#174b3a55 0%,transparent 42%),linear-gradient(125deg,#050a09b8,#0716118c 55%,#020605a8);backdrop-filter:blur(1px);color:#f2fff8}
-.menuShowcase{position:absolute;z-index:4;right:7%;top:27%;width:52%;height:54%;border:1px solid #6be4a477;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
+.menuShowcase{position:absolute;z-index:4;right:2%;top:27%;width:66%;height:54%;border:1px solid #6be4a477;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
 .menuShowcase:after{content:"";position:absolute;inset:12px;border:1px solid #a3f6c51c;border-radius:18px}
 .menuShowcase span{position:absolute;top:18px;left:20px;color:#8ce9b7;font:10px Arial;letter-spacing:3px;text-shadow:0 2px 8px #000}
 .menuShell{z-index:1}
@@ -435,9 +435,9 @@ function rebuildTraffic(){
   const id=ids[i%ids.length];
   const add=template=>{
    if(token!==trafficLoadToken)return;
-   const root=template.clone(true);root.position.set(trafficCenter.x+Math.cos(i/count*Math.PI*2)*22,0,trafficCenter.z+Math.sin(i/count*Math.PI*2)*22);
+   const root=template.clone(true);root.position.set(trafficCenter.x+Math.cos(i/count*Math.PI*2)*12,0,trafficCenter.z+Math.sin(i/count*Math.PI*2)*12);
    root.rotation.y=-i/count*Math.PI*2;scene.add(root);
-   trafficCars.push({root,id,phase:i/count*Math.PI*2,radius:20+(i%3)*5,speed:2.2+(i%4)*.45,groundTimer:0});
+   trafficCars.push({root,id,phase:i/count*Math.PI*2,radius:12,speed:2.2+(i%4)*.45,groundTimer:0});
   };
   if(trafficTemplates[id])add(trafficTemplates[id]);
   else loader.load('./cars/'+id+'.glb',g=>{const template=makeTrafficTemplate(id,g);trafficTemplates[id]=template;add(template);},undefined,e=>console.warn('NPC model unavailable:',id,e));
