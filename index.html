@@ -490,9 +490,17 @@ function rebuildTraffic(){
  }
 }
 function setTrafficDensity(value){trafficDensity=value;rebuildTraffic();}
+function resetTrafficCar(n){
+ const route=n.route;if(!route||route.length<2)return;
+ n.progress=0;n.cooldown=1.6;
+ const p=route[0],q=route[1];
+ n.root.position.copy(p);
+ n.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+}
 function updateTraffic(dt){
  for(const n of trafficCars){
   const route=n.route;if(!route||route.length<2)continue;
+  if(n.cooldown>0)n.cooldown=Math.max(0,n.cooldown-dt);
   n.progress+=dt*n.speed/2.5;
   if(n.progress>=route.length-1)n.progress=0;
   const idx=Math.min(route.length-2,Math.floor(n.progress));
@@ -503,6 +511,21 @@ function updateTraffic(dt){
    THREE.MathUtils.lerp(p.z,q.z,t)
   );
   n.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+ }
+ // برخورد NPC با خودروی بازیکن؛ فقط NPC به نقطه شروع مسیرش برمی‌گردد.
+ for(let i=0;i<trafficCars.length;i++){
+  const a=trafficCars[i];if(a.cooldown>0)continue;
+  if(car&&carRoot&&Math.abs(a.root.position.y-car.position.y)<2.2){
+   const dx=a.root.position.x-car.position.x,dz=a.root.position.z-car.position.z;
+   if(dx*dx+dz*dz<3.0*3.0){resetTrafficCar(a);continue;}
+  }
+  // برخورد بین دو NPC؛ خودروی برخوردکننده دوباره از ابتدای مسیر خودش ظاهر می‌شود.
+  for(let j=i+1;j<trafficCars.length;j++){
+   const b=trafficCars[j];if(b.cooldown>0)continue;
+   if(Math.abs(a.root.position.y-b.root.position.y)>1.8)continue;
+   const dx=a.root.position.x-b.root.position.x,dz=a.root.position.z-b.root.position.z;
+   if(dx*dx+dz*dz<2.7*2.7){resetTrafficCar(b);}
+  }
  }
 }
 
