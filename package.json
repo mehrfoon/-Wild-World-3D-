@@ -5,7 +5,7 @@
   "main": "desktop/main.cjs",
   "private": true,
   "scripts": {
-    "dist:win": "electron-builder --win portable --x64"
+    "dist:win": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "electron": "latest",
@@ -15,7 +15,9 @@
     "appId": "com.mehrfoon.shadowofthecity",
     "productName": "Shadow of the City",
     "asar": false,
-    "directories": { "output": "dist" },
+    "directories": {
+      "output": "dist"
+    },
     "files": [
       "desktop/**/*",
       "index.html",
@@ -32,8 +34,23 @@
       "package.json"
     ],
     "win": {
-      "target": [{ "target": "portable", "arch": ["x64"] }],
-      "artifactName": "ShadowOfTheCity.exe"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "ShadowOfTheCity-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "سایه‌ی شهر"
     }
   }
 }
