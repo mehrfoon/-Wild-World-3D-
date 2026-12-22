@@ -7,6 +7,10 @@ on:
       - 'package.json'
       - 'index.html'
       - '.github/workflows/build-windows-desktop.yml'
+
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,10 +25,19 @@ jobs:
         run: npm install
       - name: Build Windows installer
         run: npm run dist:win
-      - name: Upload EXE
+      - name: Upload EXE as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: ShadowOfTheCity-Installer-Windows-x64
           path: dist/ShadowOfTheCity-Setup.exe
           if-no-files-found: error
           retention-days: 30
+      - name: Publish permanent GitHub release download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: Shadow of the City - Windows
+          body: Windows installer for Shadow of the City.
+          files: dist/ShadowOfTheCity-Setup.exe
+          overwrite_files: true
+          make_latest: true
