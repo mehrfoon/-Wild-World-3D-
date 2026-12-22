@@ -319,11 +319,11 @@ function sampleTerrainPose(x,z,h){
 }
 let terrainPitch=0,terrainRoll=0;
 function blockedAt(x,z){if(!obstacles.length)return false;const probe=new THREE.Box3(new THREE.Vector3(x-.24,car.position.y+.02,z-.42),new THREE.Vector3(x+.24,car.position.y+.48,z+.42));for(let i=0;i<obstacles.length;i++){if(probe.intersectsBox(obstacles[i]))return true;}return false;}
-function findSpawn(){const center=mapBounds?mapBounds.getCenter(new THREE.Vector3()):new THREE.Vector3(0,0,8);const maxR=mapBounds?Math.hypot(mapBounds.max.x-mapBounds.min.x,mapBounds.max.z-mapBounds.min.z)*.48:72;for(let r=0;r<=maxR;r+=3){const count=r===0?1:Math.max(12,Math.ceil(2*Math.PI*r/3));for(let i=0;i<count;i++){const a=i/count*Math.PI*2,x=center.x+Math.cos(a)*r,z=center.z+Math.sin(a)*r;if(mapBounds&&(x<mapBounds.min.x+2||x>mapBounds.max.x-2||z<mapBounds.min.z+2||z>mapBounds.max.z-2))continue;const y=groundHeightAt(x,z);if(y===null)continue;const oldY=car.position.y;car.position.y=y;const hit=blockedAt(x,z);car.position.y=oldY;if(!hit)return {x,y,z};}}const x=center.x,z=center.z,y=groundHeightAt(x,z);return {x,y:y??0,z};}
+function findSpawn(){const center=mapBounds?mapBounds.getCenter(new THREE.Vector3()):new THREE.Vector3(0,0,8);const maxR=mapBounds?Math.hypot(mapBounds.max.x-mapBounds.min.x,mapBounds.max.z-mapBounds.min.z)*.48:72;for(let r=0;r<=maxR;r+=3){const count=r===0?1:Math.max(12,Math.ceil(2*Math.PI*r/3));for(let i=0;i<count;i++){const a=i/count*Math.PI*2,x=center.x+Math.cos(a)*r,z=center.z+Math.sin(a)*r;if(mapBounds&&(x<mapBounds.min.x+2||x>mapBounds.max.x-2||z<mapBounds.min.z+2||z>mapBounds.max.z-2))continue;const y=groundHeightAt(x,z);if(y===null)continue;let hit=false;if(car){const oldY=car.position.y;car.position.y=y;hit=blockedAt(x,z);car.position.y=oldY;}if(!hit)return {x,y,z};}}const x=center.x,z=center.z,y=groundHeightAt(x,z);return {x,y:y??0,z};}
 let pride131Footprint=null;
 function horizontalFootprint(root){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);const s=b.getSize(new THREE.Vector3());return Math.max(s.x,s.z);}
 function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheels=[];}
-function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n)){if(o.geometry&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bs=o.geometry&&o.geometry.boundingBox?o.geometry.boundingBox.getSize(new THREE.Vector3()):new THREE.Vector3(1,1,1);const axis=bs.x<=bs.y&&bs.x<=bs.z?"x":bs.y<=bs.z?"y":"z";wheels.push({object:o,axis});}});carRoot.updateMatrixWorld(true);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(!window.mapReady){window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}else{window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}}
+function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n)){if(o.geometry&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bs=o.geometry&&o.geometry.boundingBox?o.geometry.boundingBox.getSize(new THREE.Vector3()):new THREE.Vector3(1,1,1);const axis=bs.x<=bs.y&&bs.x<=bs.z?"x":bs.y<=bs.z?"y":"z";wheels.push({object:o,axis});}});carRoot.updateMatrixWorld(true);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(window.mapReady){if(!safeSpawn)safeSpawn={...findSpawn()};rebuildTraffic();window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}else{window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}}
 function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{if(id==='Pride_131'||pride131Footprint){finishCarLoad(id,g,pride131Footprint);}else{loader.load('./cars/Pride_131.glb',ref=>{pride131Footprint=horizontalFootprint(ref.scene);finishCarLoad(id,g,pride131Footprint);},undefined,e=>{console.error('Pride 131 reference size unavailable:',e);finishCarLoad(id,g,horizontalFootprint(g.scene));});}},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
 function bindHold(id,fn){let e=document.getElementById(id);const release=()=>{fn(false);e.classList.remove('active');};e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId);}catch(_){}fn(true);e.classList.add('active');});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,release));}
@@ -450,7 +450,7 @@ function trafficBlockedAt(x,z,y){
  return false;
 }
 function makeTrafficRoutes(){
- const routes=[],length=65,step=2.5;
+ const routes=[],length=30,step=2.5;
  const directions=[
   [1,0],[-1,0],[0,1],[0,-1],
   [.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]
@@ -463,7 +463,7 @@ function makeTrafficRoutes(){
     if(y===null){valid=false;break;}
     points.push(new THREE.Vector3(x,y,z));
    }
-   if(valid&&points.length>=12)routes.push(points);
+   if(valid&&points.length>=8)routes.push(points);
   }
  }
  return routes;
@@ -474,7 +474,7 @@ function rebuildTraffic(){
  const routes=makeTrafficRoutes();
  if(!routes.length){console.warn('NPC traffic: no clear ground routes found yet.');return;}
  const count=trafficCounts[trafficDensity]||5;
- const ids=Object.keys(carNames).filter(id=>id!=='Police_Car');
+ const ids=['Pride_131'];
  for(let i=0;i<count;i++){
   const id=ids[i%ids.length],route=routes[i%routes.length];
   const add=template=>{
@@ -538,8 +538,9 @@ function buildCarList(){
 }
 function startGameDirect(){
  selectedCarId=previewCarId;menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';
- if(map)map.visible=true;if(!trafficCars.length)setTrafficDensity(document.getElementById('trafficSetting').value||'medium');
+ if(map)map.visible=true;
  if(car){car.rotation.set(0,0,0);const spawn=findSpawn();safeSpawn={...spawn};car.position.set(spawn.x,spawn.y,spawn.z);}
+ setTrafficDensity(document.getElementById('trafficSetting').value||'medium');
  heading=0;carSpeed=0;lateralSpeed=0;camYaw=CAM_DEFAULT.yaw;camPitch=CAM_DEFAULT.pitch;camDistance=CAM_DEFAULT.distance;
 }
 window.startGameDirect=startGameDirect;
