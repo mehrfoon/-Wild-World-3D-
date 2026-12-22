@@ -76,7 +76,7 @@
 #mainMenu.pc-mode .menuPages{width:min(410px,100%)}
 @media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}.menuShowcase{right:5%;top:48%;width:90%;height:36%;opacity:1}.carLayout>div:last-child{min-height:210px;padding:12px}.menuPage{background:#030706!important}}
 body.device-pc #controls,body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
-body.device-phone #controls{display:none!important}#controls,#mode,#cameraMode,#restart,#selector{display:none!important}#openMenu{position:absolute;left:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;font:12px Tahoma}
+#openMenu{position:absolute;left:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;font:12px Tahoma}
 body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart{display:block!important}
 </style>
 </head>
@@ -128,7 +128,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
    overlay.style.display='none';
    document.getElementById('loadingScreen').style.display='none';
    const intro=document.getElementById('introVideo');if(intro)intro.pause();
-   window.startGameDirect();
+   window.openMainMenu();
   }else{
    note.textContent='بازی هنوز کامل بارگذاری نشده؛ چند لحظه صبر کن و دوباره بزن.';
   }
@@ -136,7 +136,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  window.addEventListener('orientationchange',sync);window.addEventListener('resize',sync);
  if(window.matchMedia('(orientation: landscape)').matches)overlay.style.display='none';
 })();
-document.getElementById('enterGame').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}document.getElementById('loadingScreen').style.display='none';document.getElementById('introVideo').pause();if(typeof window.startGameDirect==='function')window.startGameDirect();});
+document.getElementById('enterGame').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}document.getElementById('loadingScreen').style.display='none';document.getElementById('introVideo').pause();if(typeof window.openMainMenu==='function')window.openMainMenu();});
 function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('بارگذاری نشد: '+src));document.head.appendChild(s);});}
 (async()=>{
 try{
