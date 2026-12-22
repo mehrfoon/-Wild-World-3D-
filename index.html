@@ -56,8 +56,8 @@
 .menuBrand{font-size:clamp(25px,5vw,44px);font-weight:900;letter-spacing:1px;text-shadow:0 0 28px #31d98b66}
 .menuBrand small{display:block;color:#62dca1;font-size:10px;letter-spacing:5px;margin-top:5px}
 .menuTag{color:#a7c7b7;font-size:12px;letter-spacing:2px}
-.menuPages{margin:auto 0;display:flex;flex-direction:column;gap:12px;width:min(370px,100%)}
-.menuBtn{border:1px solid #6be4a455;background:linear-gradient(110deg,#123b2dce,#0c211bdb);color:#f3fff8;border-radius:13px;padding:17px 20px;text-align:right;font: bold 16px Tahoma;box-shadow:0 8px 30px #0005;transition:.18s}
+.menuPages{margin:auto 0;display:flex;flex-direction:column;gap:8px;width:min(330px,100%)}
+.menuBtn{border:1px solid #6be4a455;background:linear-gradient(110deg,#123b2dce,#0c211bdb);color:#f3fff8;border-radius:11px;padding:11px 15px;text-align:right;font: bold 14px Tahoma;box-shadow:0 8px 30px #0005;transition:.18s}
 .menuBtn:active{transform:scale(.98);background:#176442}
 .menuBtn.primary{background:linear-gradient(110deg,#168653,#0e593b);border-color:#6dffc0}
 .menuFooter{color:#83a99a;font-size:10px;letter-spacing:1px}
@@ -87,7 +87,7 @@ body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart
   <div class="menuPages" id="homePage">
    <button class="menuBtn primary" id="menuStart">شروع بازی <span>←</span></button>
    <button class="menuBtn" id="menuCars">انتخاب ماشین</button>
-   <button class="menuBtn" id="menuSettings">تنظیمات</button>
+   <button class="menuBtn" id="menuSettings">تنظیمات</button><button class="menuBtn" id="menuRestart">شروع مجدد از نقطه شروع</button>
   </div>
   <div class="menuFooter">OPEN WORLD • THREE DIMENSIONAL EXPERIENCE</div>
   <section class="menuPage" id="carsPage">
@@ -124,11 +124,11 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){note.textContent='قفل خودکار در این مرورگر پشتیبانی نشد؛ گوشی را افقی بچرخان.';}
   sync();
-  if(window.mapReady&&window.carReady&&typeof window.openMainMenu==='function'){
+  if(window.mapReady&&window.carReady&&typeof window.startGameDirect==='function'){
    overlay.style.display='none';
    document.getElementById('loadingScreen').style.display='none';
    const intro=document.getElementById('introVideo');if(intro)intro.pause();
-   window.openMainMenu();
+   window.startGameDirect();
   }else{
    note.textContent='بازی هنوز کامل بارگذاری نشده؛ چند لحظه صبر کن و دوباره بزن.';
   }
@@ -136,7 +136,7 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
  window.addEventListener('orientationchange',sync);window.addEventListener('resize',sync);
  if(window.matchMedia('(orientation: landscape)').matches)overlay.style.display='none';
 })();
-document.getElementById('enterGame').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}document.getElementById('loadingScreen').style.display='none';document.getElementById('introVideo').pause();openMainMenu();});
+document.getElementById('enterGame').addEventListener('click',async()=>{try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){}document.getElementById('loadingScreen').style.display='none';document.getElementById('introVideo').pause();if(typeof window.startGameDirect==='function')window.startGameDirect();});
 function loadScript(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(Error('بارگذاری نشد: '+src));document.head.appendChild(s);});}
 (async()=>{
 try{
@@ -487,16 +487,17 @@ function buildCarList(){
  carIds.forEach(id=>{const b=document.createElement('button');b.className='carChoice'+(id===selectedCarId?' active':'');b.textContent=carNames[id];b.onclick=()=>{previewCarId=id;document.querySelectorAll('.carChoice').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById('previewName').textContent=carNames[id];if(id!==selectedCarId)loadCar(id);};list.appendChild(b);});
  document.getElementById('previewName').textContent=carNames[previewCarId]||carNames.Pride_131;
 }
-document.getElementById('menuStart').onclick=()=>{
- selectedCarId=previewCarId;
- menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';
- if(map)map.visible=true;
- if(!trafficCars.length)setTrafficDensity(document.getElementById('trafficSetting').value||'medium');
+function startGameDirect(){
+ selectedCarId=previewCarId;menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';
+ if(map)map.visible=true;if(!trafficCars.length)setTrafficDensity(document.getElementById('trafficSetting').value||'medium');
  if(car){car.rotation.set(0,0,0);const spawn=findSpawn();safeSpawn={...spawn};car.position.set(spawn.x,spawn.y,spawn.z);}
  heading=0;carSpeed=0;lateralSpeed=0;camYaw=CAM_DEFAULT.yaw;camPitch=CAM_DEFAULT.pitch;camDistance=CAM_DEFAULT.distance;
-};
+}
+window.startGameDirect=startGameDirect;
+document.getElementById('menuStart').onclick=startGameDirect;
 document.getElementById('menuCars').onclick=()=>{buildCarList();showMenuPage('cars');};
 document.getElementById('menuSettings').onclick=()=>showMenuPage('settings');
+document.getElementById('menuRestart').onclick=()=>{menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';if(map)map.visible=true;respawnCar();};
 document.getElementById('openMenu').onclick=()=>{showMenuPage('home');openMainMenu();};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showMenuPage('home'));
 document.getElementById('selectCar').onclick=()=>{selectedCarId=previewCarId;showMenuPage('home');document.getElementById('menuStart').textContent='شروع بازی — '+carNames[selectedCarId];};
