@@ -118,6 +118,14 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
   try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){note.textContent='قفل خودکار در این مرورگر پشتیبانی نشد؛ گوشی را افقی بچرخان.';}
   sync();
+  if(window.mapReady&&window.carReady&&typeof window.openMainMenu==='function'){
+   overlay.style.display='none';
+   document.getElementById('loadingScreen').style.display='none';
+   const intro=document.getElementById('introVideo');if(intro)intro.pause();
+   window.openMainMenu();
+  }else{
+   note.textContent='بازی هنوز کامل بارگذاری نشده؛ چند لحظه صبر کن و دوباره بزن.';
+  }
  });
  window.addEventListener('orientationchange',sync);window.addEventListener('resize',sync);
  if(window.matchMedia('(orientation: landscape)').matches)overlay.style.display='none';
@@ -388,6 +396,7 @@ function openMainMenu(){
  if(carRoot){carRoot.position.set(0,0,0);carRoot.rotation.set(0,previewSpin,0);}
  show('');
 }
+window.openMainMenu=openMainMenu;
 function showMenuPage(id){
  document.getElementById('homePage').style.display=id==='home'?'flex':'none';
  document.querySelectorAll('.menuPage').forEach(p=>p.classList.toggle('active',p.id===id+'Page'));
