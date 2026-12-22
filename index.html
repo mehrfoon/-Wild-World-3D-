@@ -9,7 +9,7 @@
 #brand{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:10px;font-weight:bold}#stats{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:10px;display:flex;gap:6px}
 #hint{position:absolute;top:58px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;text-shadow:0 2px 4px #000}#perf{position:absolute;top:82px;left:10px;font-size:10px;direction:ltr;opacity:.85}
 #message{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);background:#101820e8;border:1px solid #ffffff35;border-radius:14px;padding:14px 18px;text-align:center;line-height:1.9;max-width:88%;font-size:13px}
-#controls{position:absolute;inset:0;pointer-events:none}.cluster{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:9px;align-items:end;pointer-events:auto}
+#controls{position:absolute;inset:0;z-index:15;pointer-events:none}.cluster{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 18px);display:flex;gap:9px;align-items:end;pointer-events:auto}
 #steer{left:12px}#pedals{right:12px;flex-direction:column;align-items:end}
 
 .ctrl{
@@ -40,7 +40,7 @@
 
 /* Desktop: keyboard and mouse controls replace touch buttons. */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
- #controls,#mode,#cameraMode,#restart,#selector{display:none!important}
+ #controls{display:block!important;z-index:15!important}#mode,#cameraMode,#restart,#selector{display:none!important}
  #hint{top:58px;font-size:12px;background:#101820b8;border:1px solid #ffffff30;border-radius:9px;padding:8px 12px}
 }
 
@@ -76,7 +76,7 @@
 .settingRow select{background:#102c21;color:white;border:1px solid #4d9d75;border-radius:9px;padding:10px;font:14px Tahoma;max-width:48%}
 #mainMenu.pc-mode .menuPages{width:min(410px,100%)}
 @media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}.menuShowcase{right:5%;top:48%;width:90%;height:36%;opacity:1}.carLayout>div:last-child{min-height:210px;padding:12px}.menuPage{background:#030706!important}}
-body.device-pc #controls,body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
+body.device-pc #controls{display:block!important;z-index:15!important}body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
 #openMenu{position:absolute;left:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;font:12px Tahoma}
 body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart{display:block!important}
 /* Clean gameplay HUD: keep driving controls, FPS and a clear top-corner menu button. */
@@ -327,7 +327,7 @@ function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheel
 function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n)){if(o.geometry&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bs=o.geometry&&o.geometry.boundingBox?o.geometry.boundingBox.getSize(new THREE.Vector3()):new THREE.Vector3(1,1,1);const axis=bs.x<=bs.y&&bs.x<=bs.z?"x":bs.y<=bs.z?"y":"z";wheels.push({object:o,axis});}});carRoot.updateMatrixWorld(true);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(window.mapReady){if(!safeSpawn)safeSpawn={...findSpawn()};rebuildTraffic();window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}else{window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}}
 function loadCar(id){const token=++carLoadToken;clearCar();loader.load('./cars/'+id+'.glb',g=>{if(token!==carLoadToken)return;if(id==='Pride_131'||pride131Footprint){currentCarId=id;finishCarLoad(id,g,pride131Footprint);}else{loader.load('./cars/Pride_131.glb',ref=>{if(token!==carLoadToken)return;pride131Footprint=horizontalFootprint(ref.scene);currentCarId=id;finishCarLoad(id,g,pride131Footprint);},undefined,e=>{if(token!==carLoadToken)return;console.error('Pride 131 reference size unavailable:',e);currentCarId=id;finishCarLoad(id,g,horizontalFootprint(g.scene));});}},undefined,e=>{if(token===carLoadToken)show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>');});}
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
-function bindHold(id,fn){let e=document.getElementById(id);const release=()=>{fn(false);e.classList.remove('active');};e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId);}catch(_){}fn(true);e.classList.add('active');});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,release));}
+function bindHold(id,fn){let e=document.getElementById(id),held=false;const release=()=>{if(!held)return;held=false;fn(false);e.classList.remove('active');};e.addEventListener('pointerdown',v=>{v.preventDefault();held=true;try{e.setPointerCapture(v.pointerId);}catch(_){}fn(true);e.classList.add('active');});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,release));e.addEventListener('contextmenu',v=>v.preventDefault());}
 bindHold('gas',v=>gas=v?1:0);bindHold('brake',v=>brake=v?1:0);bindHold('hand',v=>handbrake=v);bindHold('left',v=>steerInput=v?-1:(steerInput<0?0:steerInput));bindHold('right',v=>steerInput=v?1:(steerInput>0?0:steerInput));
 
 /* Desktop keyboard controls: WASD/arrows, Space handbrake, C camera, R respawn. */
@@ -345,8 +345,9 @@ if(desktopControls.matches){
  const hint=document.getElementById('hint');
  if(hint)hint.textContent='رانندگی: W A S D یا کلیدهای جهت‌نما | ترمز دستی: Space | دوربین: C | بازگشت: R | چرخاندن دوربین: کلیک چپ و کشیدن ماوس';
 }
-window.addEventListener('keydown',e=>{
+document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
+ if(key==='escape'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(menuActive){startGameDirect();}else{openMainMenu();}return;}
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)){
   if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
   e.preventDefault();pressedKeys.add(key);syncKeyboardControls();
@@ -431,7 +432,7 @@ function showMenuPage(id){
 const carNames={Pride_131:'پراید ۱۳۱',Tondar_90:'رنو تندر ۹۰',Peugeot_206:'پژو ۲۰۶',Peugeot_405_SLX:'پژو ۴۰۵ SLX',Pride_132:'پراید ۱۳۲',Pride_Hatchback:'پراید هاچ‌بک',Zamyad:'وانت زامیاد'};
 const carIds=Object.keys(carNames);
 const trafficCars=[],trafficTemplates={};let trafficDensity='medium',trafficLoadToken=0;
-const trafficCounts={low:8,medium:20,high:36};
+const trafficCounts={low:5,medium:9,high:14};
 let steeringSensitivity=1;
 function clearTraffic(){trafficCars.forEach(n=>scene.remove(n.root));trafficCars.length=0;}
 function makeTrafficTemplate(id,g){
@@ -451,7 +452,7 @@ function trafficBlockedAt(x,z,y){
  return false;
 }
 function makeTrafficRoutes(){
- const routes=[],length=30,step=2.5;
+ const routes=[],length=58,step=2.5;
  const directions=[
   [1,0],[-1,0],[0,1],[0,-1],
   [.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]
@@ -461,7 +462,7 @@ function makeTrafficRoutes(){
    const px=-dz*side*2.7,pz=dx*side*2.7,points=[];let valid=true;
    for(let d=0;d<=length;d+=step){
     const x=safeSpawn.x+px+dx*d,z=safeSpawn.z+pz+dz*d,y=groundHeightAt(x,z);
-    if(y===null){valid=false;break;}
+    if(y===null||trafficBlockedAt(x,z,y)){valid=false;break;}
     points.push(new THREE.Vector3(x,y,z));
    }
    if(valid&&points.length>=8)routes.push(points);
@@ -474,60 +475,57 @@ function rebuildTraffic(){
  if(!window.mapReady||!map||!safeSpawn)return;
  const routes=makeTrafficRoutes();
  if(!routes.length){console.warn('NPC traffic: no clear ground routes found yet.');return;}
- const count=trafficCounts[trafficDensity]||5;
+ const count=Math.min(trafficCounts[trafficDensity]||5,routes.length);
  const ids=['Pride_131'];
  for(let i=0;i<count;i++){
   const id=ids[i%ids.length],route=routes[i%routes.length];
   const add=template=>{
    if(token!==trafficLoadToken)return;
    const root=template.clone(true);
-   const spacing=(route.length-1)/count;
-   const progress=(i/count)*Math.max(1,route.length-1);
+   const progress=Math.min(route.length-2,2+i*2.7);
    const idx=Math.min(route.length-2,Math.floor(progress));
    const p=route[idx],next=route[idx+1],yaw=Math.atan2(next.x-p.x,next.z-p.z);
    root.position.copy(p);root.rotation.y=yaw;scene.add(root);
-   trafficCars.push({root,id,route,progress,speed:5.5+(i%4)*.7});
+   trafficCars.push({root,id,route,progress,direction:i%2? -1:1,baseSpeed:3.1+(i%4)*.35,speed:3.1+(i%4)*.35,brakeUntil:0});
   };
   if(trafficTemplates[id])add(trafficTemplates[id]);
   else loader.load('./cars/'+id+'.glb',g=>{const template=makeTrafficTemplate(id,g);trafficTemplates[id]=template;add(template);},undefined,e=>console.warn('NPC model unavailable:',id,e));
  }
 }
 function setTrafficDensity(value){trafficDensity=value;rebuildTraffic();}
-function resetTrafficCar(n){
- const route=n.route;if(!route||route.length<2)return;
- n.progress=0;n.cooldown=1.6;
- const p=route[0],q=route[1];
- n.root.position.copy(p);
- n.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
-}
 function updateTraffic(dt){
+ const end=route=>route.length-1;
  for(const n of trafficCars){
   const route=n.route;if(!route||route.length<2)continue;
-  if(n.cooldown>0)n.cooldown=Math.max(0,n.cooldown-dt);
-  n.progress+=dt*n.speed/2.5;
-  if(n.progress>=route.length-1)n.progress=0;
+  const max=end(route);
+  n.progress+=n.direction*n.speed*dt/2.5;
+  if(n.progress>=max){n.progress=max;n.direction=-1;}
+  if(n.progress<=0){n.progress=0;n.direction=1;}
   const idx=Math.min(route.length-2,Math.floor(n.progress));
   const t=n.progress-idx,p=route[idx],q=route[idx+1];
+  const from=n.direction>0?p:q,to=n.direction>0?q:p;
   n.root.position.set(
    THREE.MathUtils.lerp(p.x,q.x,t),
    THREE.MathUtils.lerp(p.y,q.y,t),
    THREE.MathUtils.lerp(p.z,q.z,t)
   );
-  n.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
- }
- // برخورد NPC با خودروی بازیکن؛ فقط NPC به نقطه شروع مسیرش برمی‌گردد.
- for(let i=0;i<trafficCars.length;i++){
-  const a=trafficCars[i];if(a.cooldown>0)continue;
-  if(car&&carRoot&&Math.abs(a.root.position.y-car.position.y)<2.2){
-   const dx=a.root.position.x-car.position.x,dz=a.root.position.z-car.position.z;
-   if(dx*dx+dz*dz<3.0*3.0){resetTrafficCar(a);continue;}
+  const targetYaw=Math.atan2(to.x-from.x,to.z-from.z);
+  let turn=targetYaw-n.root.rotation.y;while(turn>Math.PI)turn-=Math.PI*2;while(turn< -Math.PI)turn+=Math.PI*2;
+  n.root.rotation.y+=turn*Math.min(1,dt*4);
+  n.speed+=(n.baseSpeed-n.speed)*Math.min(1,dt*1.2);
+  if(car&&carRoot&&Math.abs(n.root.position.y-car.position.y)<2.2){
+   const dx=n.root.position.x-car.position.x,dz=n.root.position.z-car.position.z,dist=Math.hypot(dx,dz);
+   if(dist<5.5)n.speed=Math.min(n.speed,Math.max(0,n.baseSpeed*(dist-2.2)/3.3));
   }
-  // برخورد بین دو NPC؛ خودروی برخوردکننده دوباره از ابتدای مسیر خودش ظاهر می‌شود.
+ }
+ // NPCs slow down instead of teleporting when another vehicle is close.
+ for(let i=0;i<trafficCars.length;i++){
+  const a=trafficCars[i];
   for(let j=i+1;j<trafficCars.length;j++){
-   const b=trafficCars[j];if(b.cooldown>0)continue;
+   const b=trafficCars[j];
    if(Math.abs(a.root.position.y-b.root.position.y)>1.8)continue;
-   const dx=a.root.position.x-b.root.position.x,dz=a.root.position.z-b.root.position.z;
-   if(dx*dx+dz*dz<2.7*2.7){resetTrafficCar(b);}
+   const dx=a.root.position.x-b.root.position.x,dz=a.root.position.z-b.root.position.z,dist=Math.hypot(dx,dz);
+   if(dist<4.2){a.speed=Math.min(a.speed,a.baseSpeed*.35);b.speed=Math.min(b.speed,b.baseSpeed*.35);}
   }
  }
 }
