@@ -428,7 +428,7 @@ function showMenuPage(id){
 }
 const carNames={Pride_131:'پراید ۱۳۱',Tondar_90:'رنو تندر ۹۰',Peugeot_206:'پژو ۲۰۶',Peugeot_405_SLX:'پژو ۴۰۵ SLX',Pride_132:'پراید ۱۳۲',Pride_Hatchback:'پراید هاچ‌بک',Zamyad:'وانت زامیاد'};
 const carIds=Object.keys(carNames);
-const trafficCars=[],trafficTemplates={};let trafficDensity='medium',trafficCenter=null,trafficLoadToken=0;
+const trafficCars=[],trafficTemplates={};let trafficDensity='medium',trafficLoadToken=0;
 const trafficCounts={low:8,medium:20,high:36};
 function clearTraffic(){trafficCars.forEach(n=>scene.remove(n.root));trafficCars.length=0;}
 function makeTrafficTemplate(id,g){
@@ -441,64 +441,68 @@ function makeTrafficTemplate(id,g){
  model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false;}});
  return model;
 }
+function trafficBlockedAt(x,z,y){
+ if(mapBounds&&(x<mapBounds.min.x+2||x>mapBounds.max.x-2||z<mapBounds.min.z+2||z>mapBounds.max.z-2))return true;
+ const box=new THREE.Box3(new THREE.Vector3(x-.75,y+.05,z-.95),new THREE.Vector3(x+.75,y+1.35,z+.95));
+ for(const obstacle of obstacles)if(box.intersectsBox(obstacle))return true;
+ return false;
+}
+function makeTrafficRoutes(){
+ const routes=[],length=65,step=2.5;
+ const directions=[
+  [1,0],[-1,0],[0,1],[0,-1],
+  [.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]
+ ];
+ for(const [dx,dz] of directions){
+  for(const side of [-1,0,1]){
+   const px=-dz*side*2.7,pz=dx*side*2.7,points=[];let valid=true;
+   for(let d=0;d<=length;d+=step){
+    const x=safeSpawn.x+px+dx*d,z=safeSpawn.z+pz+dz*d,y=groundHeightAt(x,z);
+    if(y===null||trafficBlockedAt(x,z,y)){valid=false;break;}
+    points.push(new THREE.Vector3(x,y,z));
+   }
+   if(valid&&points.length>=12)routes.push(points);
+  }
+ }
+ return routes;
+}
 function rebuildTraffic(){
  const token=++trafficLoadToken;clearTraffic();
  if(!window.mapReady||!map||!safeSpawn)return;
+ const routes=makeTrafficRoutes();
+ if(!routes.length){console.warn('NPC traffic: no clear ground routes found yet.');return;}
  const count=trafficCounts[trafficDensity]||5;
- let routeCenter={x:safeSpawn.x,z:safeSpawn.z};
- const candidates=[
-  {x:0,z:0},{x:10,z:0},{x:-10,z:0},{x:0,z:10},{x:0,z:-10},
-  {x:20,z:0},{x:-20,z:0},{x:0,z:20},{x:0,z:-20},
-  {x:20,z:15},{x:-20,z:15},{x:20,z:-15},{x:-20,z:-15},
-  {x:30,z:0},{x:-30,z:0},{x:0,z:30},{x:0,z:-30},
-  {x:30,z:20},{x:-30,z:20},{x:30,z:-20},{x:-30,z:-20}
- ];
- let routeFound=false;
- for(const offset of candidates){
-  const cx=safeSpawn.x+offset.x,cz=safeSpawn.z+offset.z;let valid=true;
-  for(let p=0;p<48;p++){
-   const a=p/48*Math.PI*2,px=cx+Math.cos(a)*10,pz=cz+Math.sin(a)*10,py=groundHeightAt(px,pz);
-   if(py===null||trafficBlockedAt(px,pz,py)){valid=false;break;}
-  }
-  if(valid){routeCenter={x:cx,z:cz};routeFound=true;break;}
- }
- if(!routeFound){trafficCenter=null;console.warn('NPC traffic: no safe ground route found; cars were not spawned.');return;}
- trafficCenter=routeCenter;
  const ids=Object.keys(carNames).filter(id=>id!=='Police_Car');
  for(let i=0;i<count;i++){
-  const id=ids[i%ids.length];
+  const id=ids[i%ids.length],route=routes[i%routes.length];
   const add=template=>{
    if(token!==trafficLoadToken)return;
-   const root=template.clone(true);root.position.set(trafficCenter.x+Math.cos(i/count*Math.PI*2)*12,0,trafficCenter.z+Math.sin(i/count*Math.PI*2)*12);
-   root.rotation.y=-i/count*Math.PI*2;scene.add(root);
-   trafficCars.push({root,id,phase:i/count*Math.PI*2,radius:12,speed:2.2+(i%4)*.45,groundTimer:0});
+   const root=template.clone(true);
+   const spacing=(route.length-1)/count;
+   const progress=(i/count)*Math.max(1,route.length-1);
+   const idx=Math.min(route.length-2,Math.floor(progress));
+   const p=route[idx],next=route[idx+1],yaw=Math.atan2(next.x-p.x,next.z-p.z);
+   root.position.copy(p);root.rotation.y=yaw;scene.add(root);
+   trafficCars.push({root,id,route,progress,speed:5.5+(i%4)*.7});
   };
   if(trafficTemplates[id])add(trafficTemplates[id]);
   else loader.load('./cars/'+id+'.glb',g=>{const template=makeTrafficTemplate(id,g);trafficTemplates[id]=template;add(template);},undefined,e=>console.warn('NPC model unavailable:',id,e));
  }
 }
 function setTrafficDensity(value){trafficDensity=value;rebuildTraffic();}
-function trafficBlockedAt(x,z,y){
- if(mapBounds&&(x<mapBounds.min.x+2||x>mapBounds.max.x-2||z<mapBounds.min.z+2||z>mapBounds.max.z-2))return true;
- const box=new THREE.Box3(new THREE.Vector3(x-.65,y+.05,z-.95),new THREE.Vector3(x+.65,y+1.25,z+.95));
- for(const obstacle of obstacles)if(box.intersectsBox(obstacle))return true;
- return false;
-}
 function updateTraffic(dt){
- if(!trafficCars.length||!trafficCenter)return;
  for(const n of trafficCars){
-  const step=dt*n.speed/n.radius;
-  let nextPhase=n.phase+step;
-  let x=trafficCenter.x+Math.cos(nextPhase)*n.radius,z=trafficCenter.z+Math.sin(nextPhase)*n.radius;
-  const y=groundHeightAt(x,z);
-  if(y===null||trafficBlockedAt(x,z,y)){
-   nextPhase=n.phase-step*1.8;
-   x=trafficCenter.x+Math.cos(nextPhase)*n.radius;z=trafficCenter.z+Math.sin(nextPhase)*n.radius;
-   const alternateY=groundHeightAt(x,z);
-   if(alternateY===null||trafficBlockedAt(x,z,alternateY)){n.speed=0;continue;}
-   n.root.position.y=alternateY;
-  }else n.root.position.y=y;
-  n.phase=nextPhase;n.root.position.x=x;n.root.position.z=z;n.root.rotation.y=-n.phase-Math.PI/2;
+  const route=n.route;if(!route||route.length<2)continue;
+  n.progress+=dt*n.speed/2.5;
+  if(n.progress>=route.length-1)n.progress=0;
+  const idx=Math.min(route.length-2,Math.floor(n.progress));
+  const t=n.progress-idx,p=route[idx],q=route[idx+1];
+  n.root.position.set(
+   THREE.MathUtils.lerp(p.x,q.x,t),
+   THREE.MathUtils.lerp(p.y,q.y,t),
+   THREE.MathUtils.lerp(p.z,q.z,t)
+  );
+  n.root.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
  }
 }
 
