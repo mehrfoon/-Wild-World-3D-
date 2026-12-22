@@ -403,9 +403,23 @@ function openMainMenu(){
  show('');
 }
 window.openMainMenu=openMainMenu;
+function setGarageViewport(enabled){
+ const showcase=document.getElementById('menuShowcase');
+ if(enabled){
+  if(renderer.domElement.parentElement!==showcase)showcase.appendChild(renderer.domElement);
+  const w=Math.max(1,showcase.clientWidth),h=Math.max(1,showcase.clientHeight);
+  renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
+  renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ }else{
+  if(renderer.domElement.parentElement!==root)root.appendChild(renderer.domElement);
+  renderer.domElement.style.width='';renderer.domElement.style.height='';
+  renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ }
+}
 function showMenuPage(id){
  document.getElementById('homePage').style.display=id==='home'?'flex':'none';
  document.querySelectorAll('.menuPage').forEach(p=>p.classList.toggle('active',p.id===id+'Page'));
+ setGarageViewport(id==='cars');
 }
 const carNames={Pride_131:'پراید ۱۳۱',Tondar_90:'رنو تندر ۹۰',Peugeot_206:'پژو ۲۰۶',Peugeot_405_SLX:'پژو ۴۰۵ SLX',Pride_132:'پراید ۱۳۲',Pride_Hatchback:'پراید هاچ‌بک',Zamyad:'وانت زامیاد'};
 const carIds=Object.keys(carNames);
@@ -545,7 +559,7 @@ if(cameraMode==='first'){
 }
 renderer.render(scene,camera);perfElapsed+=dt;if(perfElapsed>.6){const p=document.getElementById('perf');if(p)p.textContent='Draw: '+renderer.info.render.calls+' | Tri: '+Math.round(renderer.info.render.triangles/1000)+'k | C: '+farCullTargets.length;perfElapsed=0;}}
 camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{if(menuActive&&document.getElementById('carsPage').classList.contains('active'))setGarageViewport(true);else{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
 document.getElementById('message').innerHTML='در حال اتصال و دریافت نقشه...<br><small>لطفاً صفحه را باز نگه دار.</small>';
 }catch(e){show('راه‌اندازی ناموفق<br><small>'+e.message+'</small>');}
 })();
