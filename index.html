@@ -395,7 +395,7 @@ function showMenuPage(id){
 const carNames={Pride_131:'پراید ۱۳۱',Tondar_90:'رنو تندر ۹۰',Peugeot_206:'پژو ۲۰۶',Peugeot_405_SLX:'پژو ۴۰۵ SLX',Pride_132:'پراید ۱۳۲',Pride_Hatchback:'پراید هاچ‌بک',Zamyad:'وانت زامیاد'};
 const carIds=Object.keys(carNames);
 const trafficCars=[],trafficTemplates={};let trafficDensity='medium',trafficCenter=null,trafficLoadToken=0;
-const trafficCounts={low:2,medium:5,high:9};
+const trafficCounts={low:8,medium:20,high:36};
 function clearTraffic(){trafficCars.forEach(n=>scene.remove(n.root));trafficCars.length=0;}
 function makeTrafficTemplate(id,g){
  const model=g.scene.clone(true);model.updateMatrixWorld(true);
