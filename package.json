@@ -5,7 +5,7 @@
   "main": "desktop/main.cjs",
   "private": true,
   "scripts": {
-    "dist:win": "electron-builder --win nsis --x64"
+    "dist:win": "electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
     "electron": "latest",
