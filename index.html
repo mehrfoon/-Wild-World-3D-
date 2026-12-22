@@ -37,6 +37,12 @@
 #mode{position:absolute;left:10px;top:58px;pointer-events:auto}#cameraMode{position:absolute;left:10px;top:96px;pointer-events:auto}#restart{position:absolute;left:10px;top:134px;pointer-events:auto}.topbtn{background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:8px;font-size:11px}
 #selector{position:absolute;right:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:8px;max-width:145px}
 @media(min-width:800px){.cluster{bottom:25px}#steer{left:30px}#pedals{right:30px}}
+
+/* Desktop: keyboard and mouse controls replace touch buttons. */
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+ #controls,#mode,#cameraMode,#restart{display:none!important}
+ #hint{top:58px;font-size:12px;background:#101820b8;border:1px solid #ffffff30;border-radius:9px;padding:8px 12px}
+}
 </style>
 </head>
 <body><div id="game"></div><div id="loadingScreen"><video id="introVideo" autoplay muted loop playsinline preload="auto"><source src="./intro-loading.mp4" type="video/mp4"></video><div id="loadingShade"></div><div id="loadingPanel"><div id="loadingTitle">سایه‌ی شهر</div><div id="loadingStatus">در حال آماده‌سازی بازی...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">۰٪</div><button id="enterGame">ورود به بازی</button></div></div><div id="hud">
@@ -247,6 +253,34 @@ function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{carRoot=g.sc
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
 function bindHold(id,fn){let e=document.getElementById(id);const release=()=>{fn(false);e.classList.remove('active');};e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId);}catch(_){}fn(true);e.classList.add('active');});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,release));}
 bindHold('gas',v=>gas=v?1:0);bindHold('brake',v=>brake=v?1:0);bindHold('hand',v=>handbrake=v);bindHold('left',v=>steerInput=v?-1:(steerInput<0?0:steerInput));bindHold('right',v=>steerInput=v?1:(steerInput>0?0:steerInput));
+
+/* Desktop keyboard controls: WASD/arrows, Space handbrake, C camera, R respawn. */
+const desktopControls=window.matchMedia('(min-width:900px) and (hover:hover) and (pointer:fine)');
+const pressedKeys=new Set();
+function syncKeyboardControls(){
+ gas=(pressedKeys.has('w')||pressedKeys.has('arrowup'))?1:0;
+ brake=(pressedKeys.has('s')||pressedKeys.has('arrowdown'))?1:0;
+ const left=pressedKeys.has('a')||pressedKeys.has('arrowleft');
+ const right=pressedKeys.has('d')||pressedKeys.has('arrowright');
+ steerInput=(right?1:0)-(left?1:0);
+ handbrake=pressedKeys.has(' ');
+}
+if(desktopControls.matches){
+ const hint=document.getElementById('hint');
+ if(hint)hint.textContent='رانندگی: W A S D یا کلیدهای جهت‌نما | ترمز دستی: Space | دوربین: C | بازگشت: R | چرخاندن دوربین: کلیک چپ و کشیدن ماوس';
+}
+window.addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase();
+ if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)){
+  if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  e.preventDefault();pressedKeys.add(key);syncKeyboardControls();
+ }
+ if(e.repeat)return;
+ if(key==='c'&&!e.ctrlKey&&!e.metaKey){cameraMode=cameraMode==='third'?'first':'third';const b=document.getElementById('cameraMode');if(b)b.textContent='دوربین: '+(cameraMode==='third'?'سوم‌شخص':'اول‌شخص');}
+ if(key==='r'&&!e.ctrlKey&&!e.metaKey){respawnCar();}
+});
+window.addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(pressedKeys.delete(key))syncKeyboardControls();});
+window.addEventListener('blur',()=>{pressedKeys.clear();syncKeyboardControls();});
 const modeBtn=document.getElementById('mode'),wheelBtn=document.getElementById('steerWheel'),leftBtn=document.getElementById('left'),rightBtn=document.getElementById('right');
 const cameraBtn=document.getElementById('cameraMode');cameraBtn.onclick=()=>{cameraMode=cameraMode==='third'?'first':'third';cameraBtn.textContent='دوربین: '+(cameraMode==='third'?'سوم‌شخص':'اول‌شخص');};
 const canvas=renderer.domElement;
