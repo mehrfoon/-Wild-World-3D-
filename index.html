@@ -40,17 +40,17 @@
 
 /* Desktop: keyboard and mouse controls replace touch buttons. */
 @media (min-width:900px) and (hover:hover) and (pointer:fine){
- #controls,#mode,#cameraMode,#restart{display:none!important}
+ #controls,#mode,#cameraMode,#restart,#selector{display:none!important}
  #hint{top:58px;font-size:12px;background:#101820b8;border:1px solid #ffffff30;border-radius:9px;padding:8px 12px}
 }
 
 /* Cinematic main menu */
 #mainMenu{position:fixed;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,#174b3a55 0%,transparent 42%),linear-gradient(125deg,#050a09b8,#0716118c 55%,#020605a8);backdrop-filter:blur(1px);color:#f2fff8}
-.menuShowcase{position:absolute;z-index:0;right:3.5%;top:17%;width:58%;height:70%;border:1px solid #6be4a455;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
+.menuShowcase{position:absolute;z-index:4;right:7%;top:27%;width:52%;height:54%;border:1px solid #6be4a477;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
 .menuShowcase:after{content:"";position:absolute;inset:12px;border:1px solid #a3f6c51c;border-radius:18px}
 .menuShowcase span{position:absolute;top:18px;left:20px;color:#8ce9b7;font:10px Arial;letter-spacing:3px;text-shadow:0 2px 8px #000}
 .menuShell{z-index:1}
-.menuPage{background:#06100d78!important;backdrop-filter:blur(5px)}
+#mainMenu{background:#030706!important;backdrop-filter:none!important}.menuPage{background:#030706!important;backdrop-filter:none!important}
 #mainMenu:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,#75ffc00b 50%,transparent 51%),linear-gradient(0deg,transparent 49%,#75ffc008 50%,transparent 51%);background-size:54px 54px;pointer-events:none}
 .menuShell{position:relative;width:min(1100px,94vw);height:100%;margin:auto;display:flex;flex-direction:column;padding:clamp(18px,4vw,42px);gap:18px}
 .menuBrand{font-size:clamp(25px,5vw,44px);font-weight:900;letter-spacing:1px;text-shadow:0 0 28px #31d98b66}
@@ -61,11 +61,11 @@
 .menuBtn:active{transform:scale(.98);background:#176442}
 .menuBtn.primary{background:linear-gradient(110deg,#168653,#0e593b);border-color:#6dffc0}
 .menuFooter{color:#83a99a;font-size:10px;letter-spacing:1px}
-.menuPage{display:none;position:absolute;inset:0;padding:clamp(18px,4vw,42px);background:#06100de8;backdrop-filter:blur(14px);overflow:auto}
+.menuPage{display:none;position:absolute;z-index:2;inset:0;padding:clamp(18px,4vw,42px);background:#030706;overflow:auto}
 .menuPage.active{display:block}
 .menuPage h2{margin:8px 0 20px;font-size:clamp(22px,4vw,32px)}
 .menuBack{background:#17372b;border:1px solid #66dba455;color:white;border-radius:10px;padding:10px 18px;font:14px Tahoma}
-.carLayout{display:grid;grid-template-columns:minmax(170px,280px) 1fr;gap:22px;align-items:center}
+.carLayout{display:grid;grid-template-columns:minmax(170px,280px) 1fr;gap:22px;align-items:center}.carLayout>div:last-child{position:relative;z-index:5;min-height:300px;padding:22px}
 .carList{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:52vh;overflow:auto}
 .carChoice{background:#10271f;border:1px solid #315b49;color:#eafff2;border-radius:10px;padding:12px 8px;font:13px Tahoma}
 .carChoice.active{border-color:#4effa4;background:#15583a;box-shadow:0 0 18px #25e88933}
@@ -74,20 +74,20 @@
 .settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid #ffffff18;color:#d9eee3}
 .settingRow select{background:#102c21;color:white;border:1px solid #4d9d75;border-radius:9px;padding:10px;font:14px Tahoma;max-width:48%}
 #mainMenu.pc-mode .menuPages{width:min(410px,100%)}
-@media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}.menuShowcase{right:3%;top:23%;width:94%;height:54%;opacity:.9}.menuPage{background:#06100da8!important}}
+@media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}.menuShowcase{right:5%;top:48%;width:90%;height:36%;opacity:1}.carLayout>div:last-child{min-height:210px;padding:12px}.menuPage{background:#030706!important}}
 body.device-pc #controls,body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
-body.device-phone #controls{display:block!important}
+body.device-phone #controls{display:none!important}#controls,#mode,#cameraMode,#restart,#selector{display:none!important}#openMenu{position:absolute;left:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;font:12px Tahoma}
 body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart{display:block!important}
 </style>
 </head>
 <body><div id="game"></div><div id="loadingScreen"><video id="introVideo" autoplay muted loop playsinline preload="auto"><source src="./intro-loading.mp4" type="video/mp4"></video><div id="loadingShade"></div><div id="loadingPanel"><div id="loadingTitle">سایه‌ی شهر</div><div id="loadingStatus">در حال آماده‌سازی بازی...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">۰٪</div><button id="enterGame">ورود به بازی</button></div></div><div id="mainMenu">
- <div class="menuShowcase" aria-hidden="true"><span>LIVE 3D VEHICLE</span></div>
+ <div class="menuShowcase" id="menuShowcase" aria-hidden="true"><span>LIVE 3D VEHICLE</span></div>
  <div class="menuShell">
   <div><div class="menuBrand">سایه‌ی شهر <span style="color:#56e69a">3D</span><small>SHADOW OF THE CITY</small></div><div class="menuTag">یک شهر، هزار مسیر، انتخاب با توست</div></div>
   <div class="menuPages" id="homePage">
    <button class="menuBtn primary" id="menuStart">شروع بازی <span>←</span></button>
    <button class="menuBtn" id="menuCars">انتخاب ماشین</button>
-   <button class="menuBtn" id="menuSettings">تنظیمات</button>
+   <button class="menuBtn" id="menuSettings">تنظیمات</button><button class="menuBtn" id="menuRestart">شروع مجدد از نقطه شروع</button>
   </div>
   <div class="menuFooter">OPEN WORLD • THREE DIMENSIONAL EXPERIENCE</div>
   <section class="menuPage" id="carsPage">
@@ -107,7 +107,7 @@ body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart
 <div id="brand" class="panel">سایه‌ی شهر <span style="color:#9ed6a8">3D</span></div>
 <div id="stats"><div class="panel">سرعت: <b id="speed">۰</b></div><div class="panel">FPS: <b id="fps">—</b></div></div>
 <div id="hint">نسخه آزمایشی ورود نقشه و خودروها</div><div id="perf" class="panel">Draw: — | Tri: —</div>
-<button id="mode" class="topbtn">کنترل: دکمه‌ای</button><button id="cameraMode" class="topbtn">دوربین: سوم‌شخص</button><button id="restart" class="topbtn">بازگشت به شروع</button>
+<button id="openMenu" class="topbtn">منو</button><button id="mode" class="topbtn">کنترل: دکمه‌ای</button><button id="cameraMode" class="topbtn">دوربین: سوم‌شخص</button><button id="restart" class="topbtn">بازگشت به شروع</button>
 <select id="selector"><option value="Pride_131">پراید ۱۳۱</option><option value="Tondar_90">رنو تندر ۹۰</option><option value="Peugeot_206">پژو ۲۰۶</option><option value="Peugeot_405_SLX">پژو ۴۰۵ SLX</option><option value="Pride_132">پراید ۱۳۲</option><option value="Pride_Hatchback">پراید هاچ‌بک</option><option value="Zamyad">وانت زامیاد</option></select>
 <div id="message">در حال آماده‌سازی بازی...<br><small>دانلود نقشه سه‌بعدی</small></div><div id="startOverlay"><div id="startCard"><div style="font-size:22px;font-weight:bold">سایه‌ی شهر 3D</div><div>برای تجربه بهتر، بازی را افقی و تمام‌صفحه اجرا کن.</div><button id="startButton">شروع بازی</button><div id="rotateNote">با زدن شروع، تلاش می‌کنیم صفحه روی حالت افقی قفل شود.</div></div></div>
 <div id="controls">
@@ -317,7 +317,7 @@ function findSpawn(){const center=mapBounds?mapBounds.getCenter(new THREE.Vector
 let pride131Footprint=null;
 function horizontalFootprint(root){root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);const s=b.getSize(new THREE.Vector3());return Math.max(s.x,s.z);}
 function clearCar(){if(carRoot)scene.remove(carRoot);carRoot=null;car=null;wheels=[];}
-function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n))wheels.push(o);});carRoot.updateMatrixWorld(true);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(!window.mapReady){window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}else{window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}}
+function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n)){if(o.geometry&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bs=o.geometry&&o.geometry.boundingBox?o.geometry.boundingBox.getSize(new THREE.Vector3()):new THREE.Vector3(1,1,1);const axis=bs.x<=bs.y&&bs.x<=bs.z?"x":bs.y<=bs.z?"y":"z";wheels.push({object:o,axis});}});carRoot.updateMatrixWorld(true);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(!window.mapReady){window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}else{window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}}
 function loadCar(id){clearCar();loader.load('./cars/'+id+'.glb',g=>{if(id==='Pride_131'||pride131Footprint){finishCarLoad(id,g,pride131Footprint);}else{loader.load('./cars/Pride_131.glb',ref=>{pride131Footprint=horizontalFootprint(ref.scene);finishCarLoad(id,g,pride131Footprint);},undefined,e=>{console.error('Pride 131 reference size unavailable:',e);finishCarLoad(id,g,horizontalFootprint(g.scene));});}},undefined,e=>show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>'));}
 document.getElementById('selector').onchange=e=>loadCar(e.target.value);loadCar('Pride_131');
 function bindHold(id,fn){let e=document.getElementById(id);const release=()=>{fn(false);e.classList.remove('active');};e.addEventListener('pointerdown',v=>{v.preventDefault();try{e.setPointerCapture(v.pointerId);}catch(_){}fn(true);e.classList.add('active');});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,release));}
@@ -395,7 +395,7 @@ let wheelPointer=null;wheelBtn.addEventListener('pointerdown',e=>{wheelPointer=e
 let last=performance.now(),frames=0,elapsed=0,terrainFrame=0,lastTerrainPose=null,cullFrame=0,perfElapsed=0;function updateFarCulling(){if(!car)return;for(let i=0;i<farCullTargets.length;i++){const t=farCullTargets[i];const dx=t.x-car.position.x,dz=t.z-car.position.z;const limit=t.limit+t.radius;t.object.visible=(dx*dx+dz*dz)<limit*limit;}}function respawnCar(){if(!car||!safeSpawn)return;car.position.set(safeSpawn.x,safeSpawn.y,safeSpawn.z);carSpeed=0;lateralSpeed=0;heading=0;steerInput=0;gas=0;brake=0;handbrake=false;terrainPitch=0;terrainRoll=0;lastTerrainPose=null;camYaw=CAM_DEFAULT.yaw;camPitch=CAM_DEFAULT.pitch;camDistance=CAM_DEFAULT.distance;}
 
 function openMainMenu(){
- menuActive=true;
+ gas=0;brake=0;handbrake=false;steerInput=0;pressedKeys.clear();syncKeyboardControls();menuActive=true;
  document.getElementById('mainMenu').style.display='block';
  document.getElementById('hud').style.display='none';
  if(map)map.visible=false;
@@ -425,7 +425,11 @@ function makeTrafficTemplate(id,g){
 function rebuildTraffic(){
  const token=++trafficLoadToken;clearTraffic();
  if(!window.mapReady||!map||!safeSpawn)return;
- const count=trafficCounts[trafficDensity]||5;trafficCenter={x:safeSpawn.x,z:safeSpawn.z};
+ const count=trafficCounts[trafficDensity]||5;
+ let routeCenter={x:safeSpawn.x,z:safeSpawn.z};
+ const candidates=[{x:0,z:0},{x:8,z:0},{x:-8,z:0},{x:0,z:8},{x:0,z:-8},{x:14,z:10},{x:-14,z:10},{x:14,z:-10},{x:-14,z:-10}];
+ for(const offset of candidates){const cx=safeSpawn.x+offset.x,cz=safeSpawn.z+offset.z;let valid=true;for(let p=0;p<24;p++){const a=p/24*Math.PI*2,px=cx+Math.cos(a)*12,pz=cz+Math.sin(a)*12,py=groundHeightAt(px,pz);if(py===null||trafficBlockedAt(px,pz,py)){valid=false;break;}}if(valid){routeCenter={x:cx,z:cz};break;}}
+ trafficCenter=routeCenter;
  const ids=Object.keys(carNames).filter(id=>id!=='Police_Car');
  for(let i=0;i<count;i++){
   const id=ids[i%ids.length];
@@ -440,14 +444,27 @@ function rebuildTraffic(){
  }
 }
 function setTrafficDensity(value){trafficDensity=value;rebuildTraffic();}
+function trafficBlockedAt(x,z,y){
+ if(mapBounds&&(x<mapBounds.min.x+2||x>mapBounds.max.x-2||z<mapBounds.min.z+2||z>mapBounds.max.z-2))return true;
+ const box=new THREE.Box3(new THREE.Vector3(x-.65,y+.05,z-.95),new THREE.Vector3(x+.65,y+1.25,z+.95));
+ for(const obstacle of obstacles)if(box.intersectsBox(obstacle))return true;
+ return false;
+}
 function updateTraffic(dt){
  if(!trafficCars.length||!trafficCenter)return;
  for(const n of trafficCars){
-  n.phase+=dt*n.speed/n.radius;
-  const x=trafficCenter.x+Math.cos(n.phase)*n.radius,z=trafficCenter.z+Math.sin(n.phase)*n.radius;
-  n.root.position.x=x;n.root.position.z=z;n.root.rotation.y=-n.phase-Math.PI/2;
-  n.groundTimer-=dt;
-  if(n.groundTimer<=0){const y=groundHeightAt(x,z);if(y!==null)n.root.position.y=y;n.groundTimer=.35;}
+  const step=dt*n.speed/n.radius;
+  let nextPhase=n.phase+step;
+  let x=trafficCenter.x+Math.cos(nextPhase)*n.radius,z=trafficCenter.z+Math.sin(nextPhase)*n.radius;
+  const y=groundHeightAt(x,z);
+  if(y===null||trafficBlockedAt(x,z,y)){
+   nextPhase=n.phase-step*1.8;
+   x=trafficCenter.x+Math.cos(nextPhase)*n.radius;z=trafficCenter.z+Math.sin(nextPhase)*n.radius;
+   const alternateY=groundHeightAt(x,z);
+   if(alternateY===null||trafficBlockedAt(x,z,alternateY)){n.speed=0;continue;}
+   n.root.position.y=alternateY;
+  }else n.root.position.y=y;
+  n.phase=nextPhase;n.root.position.x=x;n.root.position.z=z;n.root.rotation.y=-n.phase-Math.PI/2;
  }
 }
 
@@ -466,6 +483,8 @@ document.getElementById('menuStart').onclick=()=>{
 };
 document.getElementById('menuCars').onclick=()=>{buildCarList();showMenuPage('cars');};
 document.getElementById('menuSettings').onclick=()=>showMenuPage('settings');
+document.getElementById('menuRestart').onclick=()=>{menuActive=false;document.getElementById('mainMenu').style.display='none';document.getElementById('hud').style.display='block';if(map)map.visible=true;respawnCar();};
+document.getElementById('openMenu').onclick=()=>{showMenuPage('home');openMainMenu();};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>showMenuPage('home'));
 document.getElementById('selectCar').onclick=()=>{selectedCarId=previewCarId;showMenuPage('home');document.getElementById('menuStart').textContent='شروع بازی — '+carNames[selectedCarId];};
 document.getElementById('saveSettings').onclick=()=>{
@@ -490,7 +509,7 @@ let terrain;if((++terrainFrame%6)===0||!lastTerrainPose){terrain=sampleTerrainPo
 let nextGround=terrain?terrain.height:null,currentGround=car.position.y;
 if(nextGround!==null){let rise=nextGround-currentGround,allowedRise=Math.max(.12,Math.hypot(dx,dz)*.8);if(rise>allowedRise){nextX=car.position.x;nextZ=car.position.z;terrain=sampleTerrainPose(nextX,nextZ,heading);nextGround=terrain?terrain.height:null;blocked=true;}}
 car.position.x=nextX;car.position.z=nextZ;if(blocked){carSpeed=0;lateralSpeed=0;}
-wheels.forEach(w=>{w.rotation.x+=carSpeed*dt*1.8;});
+wheels.forEach(w=>{w.object.rotation[w.axis]+=carSpeed*dt*1.8;});
 if(terrain){
  const smooth=Math.min(1,dt*9);
  car.position.y+=(terrain.height-car.position.y)*Math.min(1,dt*12);
