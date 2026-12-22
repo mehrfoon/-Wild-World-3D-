@@ -1,0 +1,39 @@
+{
+  "name": "shadow-of-the-city",
+  "version": "1.0.0",
+  "description": "Shadow of the City - standalone desktop game",
+  "main": "desktop/main.cjs",
+  "private": true,
+  "scripts": {
+    "dist:win": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "build": {
+    "appId": "com.mehrfoon.shadowofthecity",
+    "productName": "Shadow of the City",
+    "asar": false,
+    "directories": { "output": "dist" },
+    "files": [
+      "desktop/**/*",
+      "index.html",
+      "three.min.js",
+      "GLTFLoader.js",
+      "intro-loading.mp4",
+      "iran-open-world-optimized.glb",
+      "iran-open-world.glb",
+      "trees-low-poly.glb",
+      "cars/**/*",
+      "assets/**/*",
+      "README.md",
+      "sw.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [{ "target": "portable", "arch": ["x64"] }],
+      "artifactName": "ShadowOfTheCity.exe"
+    }
+  }
+}
