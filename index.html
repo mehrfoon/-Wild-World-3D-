@@ -45,7 +45,12 @@
 }
 
 /* Cinematic main menu */
-#mainMenu{position:fixed;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,#174b3a88 0%,transparent 42%),linear-gradient(125deg,#050a09f5,#071611ed 55%,#020605f5);backdrop-filter:blur(3px);color:#f2fff8}
+#mainMenu{position:fixed;inset:0;z-index:35;display:none;overflow:hidden;background:radial-gradient(ellipse at 72% 45%,#174b3a55 0%,transparent 42%),linear-gradient(125deg,#050a09b8,#0716118c 55%,#020605a8);backdrop-filter:blur(1px);color:#f2fff8}
+.menuShowcase{position:absolute;z-index:0;right:3.5%;top:17%;width:58%;height:70%;border:1px solid #6be4a455;border-radius:26px;background:radial-gradient(ellipse at 55% 60%,#1d805044,transparent 58%),linear-gradient(145deg,#071b1480,#02080655);box-shadow:inset 0 0 55px #39e99716,0 20px 70px #0005;pointer-events:none;overflow:hidden}
+.menuShowcase:after{content:"";position:absolute;inset:12px;border:1px solid #a3f6c51c;border-radius:18px}
+.menuShowcase span{position:absolute;top:18px;left:20px;color:#8ce9b7;font:10px Arial;letter-spacing:3px;text-shadow:0 2px 8px #000}
+.menuShell{z-index:1}
+.menuPage{background:#06100d78!important;backdrop-filter:blur(5px)}
 #mainMenu:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49%,#75ffc00b 50%,transparent 51%),linear-gradient(0deg,transparent 49%,#75ffc008 50%,transparent 51%);background-size:54px 54px;pointer-events:none}
 .menuShell{position:relative;width:min(1100px,94vw);height:100%;margin:auto;display:flex;flex-direction:column;padding:clamp(18px,4vw,42px);gap:18px}
 .menuBrand{font-size:clamp(25px,5vw,44px);font-weight:900;letter-spacing:1px;text-shadow:0 0 28px #31d98b66}
@@ -69,13 +74,14 @@
 .settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid #ffffff18;color:#d9eee3}
 .settingRow select{background:#102c21;color:white;border:1px solid #4d9d75;border-radius:9px;padding:10px;font:14px Tahoma;max-width:48%}
 #mainMenu.pc-mode .menuPages{width:min(410px,100%)}
-@media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}}
+@media(max-width:650px){.carLayout{grid-template-columns:1fr}.carList{grid-template-columns:1fr 1fr;max-height:34vh}.menuShell{padding:20px}.menuPages{margin:auto 0}.menuShowcase{right:3%;top:23%;width:94%;height:54%;opacity:.9}.menuPage{background:#06100da8!important}}
 body.device-pc #controls,body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
 body.device-phone #controls{display:block!important}
 body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart{display:block!important}
 </style>
 </head>
 <body><div id="game"></div><div id="loadingScreen"><video id="introVideo" autoplay muted loop playsinline preload="auto"><source src="./intro-loading.mp4" type="video/mp4"></video><div id="loadingShade"></div><div id="loadingPanel"><div id="loadingTitle">سایه‌ی شهر</div><div id="loadingStatus">در حال آماده‌سازی بازی...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">۰٪</div><button id="enterGame">ورود به بازی</button></div></div><div id="mainMenu">
+ <div class="menuShowcase" aria-hidden="true"><span>LIVE 3D VEHICLE</span></div>
  <div class="menuShell">
   <div><div class="menuBrand">سایه‌ی شهر <span style="color:#56e69a">3D</span><small>SHADOW OF THE CITY</small></div><div class="menuTag">یک شهر، هزار مسیر، انتخاب با توست</div></div>
   <div class="menuPages" id="homePage">
