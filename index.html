@@ -78,6 +78,9 @@
 body.device-pc #controls,body.device-pc #mode,body.device-pc #cameraMode,body.device-pc #restart{display:none!important}
 #openMenu{position:absolute;left:10px;top:58px;pointer-events:auto;background:#182c32;color:#fff;border:1px solid #ffffff55;border-radius:9px;padding:9px 14px;font:12px Tahoma}
 body.device-phone #mode,body.device-phone #cameraMode,body.device-phone #restart{display:block!important}
+/* Hide the extra gameplay overlays marked in the mobile screenshot; keep driving controls and the in-game menu. */
+#brand,#hint,#perf,#mode,#cameraMode,#restart,#selector,#message{display:none!important}
+#stats .panel:first-child{display:none!important}
 </style>
 </head>
 <body><div id="game"></div><div id="loadingScreen"><video id="introVideo" autoplay muted loop playsinline preload="auto"><source src="./intro-loading.mp4" type="video/mp4"></video><div id="loadingShade"></div><div id="loadingPanel"><div id="loadingTitle">سایه‌ی شهر</div><div id="loadingStatus">در حال آماده‌سازی بازی...</div><div id="loadingTrack"><div id="loadingFill"></div></div><div id="loadingPercent">۰٪</div><button id="enterGame">ورود به بازی</button></div></div><div id="mainMenu">
