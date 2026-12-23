@@ -2,6 +2,10 @@ const { app, BrowserWindow } = require('electron');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+// Let Electron render above the default 60 FPS compositor limit when the display supports it.
+app.commandLine.appendSwitch('disable-frame-rate-limit');
+app.commandLine.appendSwitch('disable-gpu-vsync');
+
 const mime = {
   '.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8',
   '.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8',
