@@ -270,7 +270,7 @@ function replaceTreeCards(mapRoot){
      let chunkRadius=1;
      chunk.trees.forEach((t,i)=>{
       const yaw=(i*2.3999632297)%(Math.PI*2),scale=t.height/modelHeight;
-      dummy.position.set(t.x-centerX,t.y,t.z-centerZ);
+      const treeGround=groundHeightAt(t.x,t.z);dummy.position.set(t.x-centerX,treeGround===null?t.y:treeGround,t.z-centerZ);
       dummy.rotation.set(0,yaw,0);dummy.scale.setScalar(scale);dummy.updateMatrix();
       batch.setMatrixAt(i,dummy.matrix);
       chunkRadius=Math.max(chunkRadius,Math.hypot(t.x-centerX,t.y,t.z-centerZ)+treeRadius*scale);
@@ -304,7 +304,7 @@ function replaceTreeCards(mapRoot){
  },undefined,err=>{console.error('Tree GLB load failed:',err);show('مدل سه‌بعدی درخت بارگذاری نشد<br><small>درخت‌های اصلی نقشه حفظ شدند</small>');});
 }
 
-show('در حال شروع دانلود نقشه...<br><small>فایل نقشه حدود ۲۲٫۵ مگابایت است.</small>');window.setLoadProgress(1,'در حال دانلود نقشه سه‌بعدی...');loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;window.mapReady=true;window.checkLoadReady();if(!window.carReady)window.setLoadProgress(94,'نقشه آماده شد؛ در حال آماده‌سازی خودرو...');else window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');map.scale.set(1.6/12,1/12,1.6/12);scene.add(map);if(menuActive)map.visible=false;map.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.updateMatrix();o.matrixAutoUpdate=false;}});map.updateMatrixWorld(true);scene.remove(fallback);replaceTreeCards(map);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||((s.x>8&&s.z>8&&s.y<18)&&!/roof|building|house|home|shop|garage|structure|tower/i.test(o.name)))groundMeshes.push(o);else{if((/rock|stone|boulder|wall|building|house|obstacle|cliff|garage|shop|home|villa|structure|roof|tower|fence/i.test(o.name)||(s.y>1.4&&s.x>1.8&&s.z>1.8&&s.x<45&&s.z<45))&&s.y>0.45&&s.x<180&&s.z<180)obstacles.push(b);if(s.length()<55){const c=b.getCenter(new THREE.Vector3()),sphere=b.getBoundingSphere(new THREE.Sphere());farCullTargets.push({object:o,x:c.x,z:c.z,radius:sphere.radius,limit:205});}}});mapBounds=new THREE.Box3();groundMeshes.forEach(o=>mapBounds.union(new THREE.Box3().setFromObject(o)));if(mapBounds.isEmpty())mapBounds.setFromObject(map);if(!safeSpawn){safeSpawn={...findSpawn()};}if(car){if(menuActive){car.position.set(0,0,0);}else{const spawn=findSpawn();safeSpawn={...spawn};car.position.set(spawn.x,spawn.y,spawn.z);}car.rotation.y=0;heading=0;carSpeed=0;}rebuildTraffic();show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e){if(e.lengthComputable&&e.total>0){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>'+ (e.loaded/1048576).toFixed(1)+' از '+(e.total/1048576).toFixed(1)+' مگابایت</small>');window.setLoadProgress(p*0.94,'در حال دانلود نقشه: '+p+'٪');}else{show('در حال دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت<br><small>حجم کل از طرف سرور اعلام نشده؛ لطفاً صفحه را نبند</small>');window.setLoadProgress(Math.min(90,5+e.loaded/1048576*3),'دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت');}}},e=>{console.error('MAP LOAD ERROR:',e);show('بارگذاری نقشه ناموفق بود<br><small>'+((e&&e.message)?e.message:'خطای شبکه یا فایل نامعتبر')+'</small>');});
+show('در حال شروع دانلود نقشه...<br><small>فایل نقشه حدود ۲۲٫۵ مگابایت است.</small>');window.setLoadProgress(1,'در حال دانلود نقشه سه‌بعدی...');loader.load('./iran-open-world-optimized.glb',g=>{map=g.scene;window.mapReady=true;window.checkLoadReady();if(!window.carReady)window.setLoadProgress(94,'نقشه آماده شد؛ در حال آماده‌سازی خودرو...');else window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');map.scale.set(1.6/12,1/12,1.6/12);scene.add(map);if(menuActive)map.visible=false;map.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh){o.updateMatrix();o.matrixAutoUpdate=false;}});map.updateMatrixWorld(true);scene.remove(fallback);map.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=true;o.castShadow=false;o.receiveShadow=false;let b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3());if(/^Terrain_/i.test(o.name)||((s.x>8&&s.z>8&&s.y<18)&&!/roof|building|house|home|shop|garage|structure|tower/i.test(o.name)))groundMeshes.push(o);else{if((/rock|stone|boulder|wall|building|house|obstacle|cliff|garage|shop|home|villa|structure|roof|tower|fence/i.test(o.name)||(s.y>1.4&&s.x>1.8&&s.z>1.8&&s.x<45&&s.z<45))&&s.y>0.45&&s.x<180&&s.z<180)obstacles.push(b);if(s.length()<55){const c=b.getCenter(new THREE.Vector3()),sphere=b.getBoundingSphere(new THREE.Sphere());farCullTargets.push({object:o,x:c.x,z:c.z,radius:sphere.radius,limit:205});}}});replaceTreeCards(map);mapBounds=new THREE.Box3();groundMeshes.forEach(o=>mapBounds.union(new THREE.Box3().setFromObject(o)));if(mapBounds.isEmpty())mapBounds.setFromObject(map);if(!safeSpawn){safeSpawn={...findSpawn()};}if(car){if(menuActive){car.position.set(0,0,0);}else{const spawn=findSpawn();safeSpawn={...spawn};car.position.set(spawn.x,spawn.y,spawn.z);}car.rotation.y=0;heading=0;carSpeed=0;}rebuildTraffic();show('نقشه سه‌بعدی بارگذاری شد<br><small>اکنون خودرو را انتخاب و رانندگی کنید</small>');setTimeout(()=>document.getElementById('message').style.display='none',2600);},e=>{if(e){if(e.lengthComputable&&e.total>0){const p=Math.round(e.loaded/e.total*100);show('در حال دانلود نقشه: '+p+'٪<br><small>'+ (e.loaded/1048576).toFixed(1)+' از '+(e.total/1048576).toFixed(1)+' مگابایت</small>');window.setLoadProgress(p*0.94,'در حال دانلود نقشه: '+p+'٪');}else{show('در حال دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت<br><small>حجم کل از طرف سرور اعلام نشده؛ لطفاً صفحه را نبند</small>');window.setLoadProgress(Math.min(90,5+e.loaded/1048576*3),'دریافت نقشه: '+(e.loaded/1048576).toFixed(1)+' مگابایت');}}},e=>{console.error('MAP LOAD ERROR:',e);show('بارگذاری نقشه ناموفق بود<br><small>'+((e&&e.message)?e.message:'خطای شبکه یا فایل نامعتبر')+'</small>');});
 let menuActive=false,selectedCarId='Pride_131',previewCarId='Pride_131',previewSpin=0;let car=null,carRoot=null,wheels=[],carSpeed=0,lateralSpeed=0,steer=0,heading=0,handbrake=false,gas=0,brake=0,steerInput=0,controlMode='buttons',cameraMode='third';
 let camYaw=0,camPitch=0.12,camDistance=1.35;
 const CAM_DEFAULT={yaw:0,pitch:0.12,distance:1.35};
@@ -457,21 +457,20 @@ function trafficBlockedAt(x,z,y){
  return false;
 }
 function makeTrafficRoutes(){
- const routes=[],length=110,step=3;
- const directions=[
-  [1,0],[-1,0],[0,1],[0,-1],
-  [.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]
- ];
- for(const [dx,dz] of directions){
-  for(const side of [-1,0,1]){
-   const px=-dz*side*2.7,pz=dx*side*2.7,points=[];let valid=true;
-   for(let d=0;d<=length;d+=step){
-    const x=safeSpawn.x+px+dx*d,z=safeSpawn.z+pz+dz*d,y=groundHeightAt(x,z);
-    if(y===null||trafficBlockedAt(x,z,y)){valid=false;break;}
-    points.push(new THREE.Vector3(x,y,z));
-   }
-   if(valid&&points.length>=8)routes.push(points);
+ const routes=[];
+ if(!safeSpawn)return routes;
+ // Short closed patrol loops make traffic visible even when spawn is not on a road.
+ const radii=[18,27,36,45];
+ for(const radius of radii){
+  const points=[];let valid=true;
+  for(let i=0;i<32;i++){
+   const angle=i/32*Math.PI*2;
+   const x=safeSpawn.x+Math.cos(angle)*radius,z=safeSpawn.z+Math.sin(angle)*radius;
+   const y=groundHeightAt(x,z);
+   if(y===null||(mapBounds&&(x<mapBounds.min.x+3||x>mapBounds.max.x-3||z<mapBounds.min.z+3||z>mapBounds.max.z-3))){valid=false;break;}
+   points.push(new THREE.Vector3(x,y,z));
   }
+  if(valid&&points.length===32)routes.push(points);
  }
  return routes;
 }
@@ -480,7 +479,7 @@ function rebuildTraffic(){
  if(!window.mapReady||!map||!safeSpawn)return;
  const routes=makeTrafficRoutes();
  if(!routes.length){console.warn('NPC traffic: no clear ground routes found yet.');return;}
- const count=Math.min(trafficCounts[trafficDensity]||5,routes.length);
+ const count=Math.max(5,Math.min(trafficCounts[trafficDensity]||5,routes.length));
  const ids=['Pride_131'];
  for(let i=0;i<count;i++){
   const id=ids[i%ids.length],route=routes[i%routes.length];
