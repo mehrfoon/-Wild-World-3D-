@@ -338,7 +338,7 @@ function syncKeyboardControls(){
  brake=(pressedKeys.has('s')||pressedKeys.has('arrowdown'))?1:0;
  const left=pressedKeys.has('a')||pressedKeys.has('arrowleft');
  const right=pressedKeys.has('d')||pressedKeys.has('arrowright');
- steerInput=(right?1:0)-(left?1:0);
+ steerInput=(left?1:0)-(right?1:0);
  handbrake=pressedKeys.has(' ');
 }
 if(desktopControls.matches){
