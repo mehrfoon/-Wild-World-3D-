@@ -346,8 +346,12 @@ if(desktopControls.matches){
  if(hint)hint.textContent='رانندگی: W A S D یا کلیدهای جهت‌نما | ترمز دستی: Space | دوربین: C | بازگشت: R | چرخاندن دوربین: کلیک چپ و کشیدن ماوس';
  document.body.classList.add('device-pc');
 }
+function desktopKeyName(e){
+ const codeMap={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyC:'c',KeyR:'r',Space:' ',ArrowUp:'arrowup',ArrowDown:'arrowdown',ArrowLeft:'arrowleft',ArrowRight:'arrowright',Escape:'escape'};
+ return codeMap[e.code]||(e.key||'').toLowerCase();
+}
 window.addEventListener('keydown',e=>{
- const key=e.key.toLowerCase();
+ const key=desktopKeyName(e);
  if(key==='escape'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(menuActive){startGameDirect();}else{openMainMenu();}return;}
  if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)){
   if(e.target&&['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
@@ -356,8 +360,8 @@ window.addEventListener('keydown',e=>{
  if(e.repeat)return;
  if(key==='c'&&!e.ctrlKey&&!e.metaKey){cameraMode=cameraMode==='third'?'first':'third';const b=document.getElementById('cameraMode');if(b)b.textContent='دوربین: '+(cameraMode==='third'?'سوم‌شخص':'اول‌شخص');}
  if(key==='r'&&!e.ctrlKey&&!e.metaKey){respawnCar();}
-});
-window.addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(pressedKeys.delete(key))syncKeyboardControls();});
+},true);
+window.addEventListener('keyup',e=>{const key=desktopKeyName(e);if(pressedKeys.delete(key))syncKeyboardControls();},true);
 window.addEventListener('blur',()=>{pressedKeys.clear();syncKeyboardControls();});
 const modeBtn=document.getElementById('mode'),wheelBtn=document.getElementById('steerWheel'),leftBtn=document.getElementById('left'),rightBtn=document.getElementById('right');
 const cameraBtn=document.getElementById('cameraMode');cameraBtn.onclick=()=>{cameraMode=cameraMode==='third'?'first':'third';cameraBtn.textContent='دوربین: '+(cameraMode==='third'?'سوم‌شخص':'اول‌شخص');};
