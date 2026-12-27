@@ -189,8 +189,8 @@ function resizeMotionBlurTargets(){
  motionSceneTarget.setSize(w,h);motionCarMaskTarget.setSize(w,h);
 }
 function renderMotionBlurFrame(){
- /* Do not allocate post-process buffers during startup, menu, or slow driving. */
- if(!car||!map||!window.mapReady||menuActive||Math.abs(carSpeed)<2){renderer.render(scene,camera);return;}
+ /* Keep the post-processing shader active throughout gameplay; its blur strength follows vehicle speed. */
+ if(!car||!map||!window.mapReady||menuActive){renderer.render(scene,camera);return;}
  const speed=Math.min(Math.abs(carSpeed)/25,1);
  const velocity=new THREE.Vector3(Math.sin(heading)*carSpeed,0,Math.cos(heading)*carSpeed);
  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
@@ -227,8 +227,8 @@ function renderWetRoadReflection(){
  renderer.setRenderTarget(previousTarget);renderer.xr.enabled=previousXr;
  hidden.forEach(mesh=>mesh.visible=true);
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches?1.25:1.5)));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffd9bd,0x51453d,1.05));const sun=new THREE.DirectionalLight(0xffad72,1.35);sun.position.set(-42,13,30);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.035;sun.shadow.radius=6;scene.add(sun);scene.add(sun.target);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches?1.25:1.5)));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffe6d2,0x66594d,1.3));const sun=new THREE.DirectionalLight(0xffc18f,1.55);sun.position.set(-42,13,30);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.035;sun.shadow.radius=6;scene.add(sun);scene.add(sun.target);
 const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
 let map=null,groundMeshes=[],obstacles=[],floorY=0,mapBounds=null,safeSpawn=null,farCullTargets=[];const loader=new THREE.GLTFLoader();
 let mountainAtmosphere=null;
