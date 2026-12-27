@@ -183,11 +183,13 @@ const motionBlurScene=new THREE.Scene(),motionBlurCamera=new THREE.OrthographicC
 const motionBlurMaterial=new THREE.ShaderMaterial({uniforms:motionBlurUniforms,vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position,1.0);}',fragmentShader:`uniform sampler2D tScene;uniform sampler2D tCarMask;uniform vec2 uDirection;uniform float uStrength;varying vec2 vUv;void main(){vec2 d=uDirection*uStrength;vec4 sharp=texture2D(tScene,vUv);vec3 blurred=sharp.rgb*0.28;blurred+=texture2D(tScene,vUv-d*0.5).rgb*0.24;blurred+=texture2D(tScene,vUv+d*0.5).rgb*0.24;blurred+=texture2D(tScene,vUv-d).rgb*0.12;blurred+=texture2D(tScene,vUv+d).rgb*0.12;float carMask=texture2D(tCarMask,vUv).a;gl_FragColor=vec4(mix(blurred,sharp.rgb,carMask),sharp.a);}`});
 const motionBlurQuad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),motionBlurMaterial);motionBlurScene.add(motionBlurQuad);
 function resizeMotionBlurTargets(){
- const w=Math.max(1,Math.floor(innerWidth*renderer.getPixelRatio())),h=Math.max(1,Math.floor(innerHeight*renderer.getPixelRatio()));
+ /* Half-resolution post-process buffers avoid exhausting mobile GPU memory. */
+ const w=Math.max(1,Math.floor(innerWidth*renderer.getPixelRatio()*.5)),h=Math.max(1,Math.floor(innerHeight*renderer.getPixelRatio()*.5));
  motionSceneTarget.setSize(w,h);motionCarMaskTarget.setSize(w,h);
 }
 function renderMotionBlurFrame(){
- if(!car||menuActive){renderer.render(scene,camera);return;}
+ /* Do not allocate post-process buffers during startup, menu, or slow driving. */
+ if(!car||!map||!window.mapReady||menuActive||Math.abs(carSpeed)<2){renderer.render(scene,camera);return;}
  const speed=Math.min(Math.abs(carSpeed)/25,1);
  const velocity=new THREE.Vector3(Math.sin(heading)*carSpeed,0,Math.cos(heading)*carSpeed);
  const right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion),up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion);
@@ -224,7 +226,7 @@ function renderWetRoadReflection(){
  renderer.setRenderTarget(previousTarget);renderer.xr.enabled=previousXr;
  hidden.forEach(mesh=>mesh.visible=true);
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,(matchMedia('(pointer:coarse)').matches?1.25:1.5)));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffd9bd,0x51453d,1.05));const sun=new THREE.DirectionalLight(0xffad72,1.35);sun.position.set(-42,13,30);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.035;sun.shadow.radius=6;scene.add(sun);scene.add(sun.target);
 const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
 let map=null,groundMeshes=[],obstacles=[],floorY=0,mapBounds=null,safeSpawn=null,farCullTargets=[];const loader=new THREE.GLTFLoader();
@@ -854,7 +856,7 @@ if(cameraMode==='first'){
 }
 if(++planarReflectionFrame%3===0)renderWetRoadReflection();renderMotionBlurFrame();perfElapsed+=dt;if(perfElapsed>.6){const p=document.getElementById('perf');if(p)p.textContent='Draw: '+renderer.info.render.calls+' | Tri: '+Math.round(renderer.info.render.triangles/1000)+'k | C: '+farCullTargets.length;perfElapsed=0;}}
 camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
-addEventListener('resize',()=>{if(menuActive&&document.getElementById('carsPage').classList.contains('active'))setGarageViewport(true);else{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
+addEventListener('resize',()=>{if(menuActive&&document.getElementById('carsPage').classList.contains('active'))setGarageViewport(true);else{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();}});
 document.getElementById('message').innerHTML='در حال اتصال و دریافت نقشه...<br><small>لطفاً صفحه را باز نگه دار.</small>';
 }catch(e){console.error('GAME STARTUP ERROR:',e);window.setLoadProgress(0,'راه‌اندازی ناموفق: '+(e.message||'خطای ناشناخته'));show('راه‌اندازی ناموفق<br><small>'+e.message+'</small>');}
 })();
