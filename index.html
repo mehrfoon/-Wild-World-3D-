@@ -564,23 +564,16 @@ function makeCarPaintMaterial(material){
  if(!material||!material.isMaterial)return material;
  const excluded=/glass|window|windshield|lamp|light|headlight|taillight|tire|tyre|wheel|rubber|interior|seat|dashboard|chrome|mirror|license|number.?plate/i;
  if(excluded.test((material.name||'').toLowerCase()))return material;
- /* GLTF assets can contain shader/basic materials without the color/emissive
-    fields expected by MeshPhysicalMaterial.copy(). Only upgrade standard
-    PBR materials; leave other material types untouched to avoid startup errors. */
+ /* Keep GLTF standard materials intact: some assets omit optional vector
+    properties (normalScale, emissive, etc.), which makes Material.copy throw.
+    Apply clear coat only to materials that already support it. */
  if(material.isMeshPhysicalMaterial){
   material.clearcoat=0.88;
   material.clearcoatRoughness=0.19;
   material.roughness=Math.min(material.roughness||0.42,0.38);
   material.needsUpdate=true;
-  return material;
  }
- if(!material.isMeshStandardMaterial||!material.color||!material.emissive)return material;
- const paint=new THREE.MeshPhysicalMaterial().copy(material);
- paint.clearcoat=0.88;
- paint.clearcoatRoughness=0.19;
- paint.roughness=Math.min(paint.roughness||0.42,0.38);
- paint.needsUpdate=true;
- return paint;
+ return material;
 }
 function finishCarLoad(id,g,referenceFootprint){const source=g.scene;const modelFootprint=horizontalFootprint(source);carRoot=new THREE.Group();carRoot.name='VehicleRoot';carRoot.add(source);if(id==='Pride_131'){pride131Footprint=modelFootprint;carRoot.scale.setScalar(0.18);}else{if(!pride131Footprint)pride131Footprint=referenceFootprint;const factor=modelFootprint>0?(pride131Footprint/modelFootprint):1;carRoot.scale.setScalar(0.18*factor);source.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(source);const center=bounds.getCenter(new THREE.Vector3());source.position.set(-center.x,-bounds.min.y,-center.z);}carRoot.updateMatrixWorld(true);const finalBounds=new THREE.Box3().setFromObject(carRoot);source.position.y-=finalBounds.min.y/carRoot.scale.y;carRoot.rotation.order='YXZ';carRoot.position.set(0,0,8);scene.add(carRoot);car=carRoot;wheels=[];car.traverse(o=>{if(!o.isObject3D)return;if(o.isMesh){o.castShadow=true;o.receiveShadow=false;if(o.material){const mats=Array.isArray(o.material)?o.material:[o.material];o.material=Array.isArray(o.material)?mats.map(m=>{const p=makeCarPaintMaterial(m);if(p.aoMap)p.aoMapIntensity=1.65;return p;}):makeCarPaintMaterial(o.material);if(!Array.isArray(o.material)&&o.material.aoMap)o.material.aoMapIntensity=1.65;}}const n=o.name||'';if(id==='Peugeot_405_SLX'&&/collider/i.test(n)){o.visible=false;o.traverse(child=>child.visible=false);return;}if(/^Wheel_/i.test(n)||/^tire_(fl|fr|rl|rr)$/i.test(n)){if(o.geometry&&!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bs=o.geometry&&o.geometry.boundingBox?o.geometry.boundingBox.getSize(new THREE.Vector3()):new THREE.Vector3(1,1,1);const axis=bs.x<=bs.y&&bs.x<=bs.z?"x":bs.y<=bs.z?"y":"z";wheels.push({object:o,axis});}});carRoot.updateMatrixWorld(true);playerContactShadow=makeContactShadow(2.7,4.5);if(menuActive){carRoot.position.set(0,0,0);carRoot.rotation.y=previewSpin;}else if(window.mapReady){const spawn=findSpawn();safeSpawn={...spawn};carRoot.position.set(spawn.x,spawn.y,spawn.z);}else{carRoot.position.set(0,0,8);}carSpeed=0;lateralSpeed=0;heading=0;window.carReady=true;window.checkLoadReady();if(window.mapReady){if(!safeSpawn)safeSpawn={...findSpawn()};rebuildTraffic();window.setLoadProgress(100,'همه‌چیز آماده است؛ وارد شهر شو!');}else{window.setLoadProgress(98,'خودرو آماده شد؛ منتظر تکمیل نقشه...');}}
 function loadCar(id){const token=++carLoadToken;clearCar();loader.load('./cars/'+id+'.glb',g=>{if(token!==carLoadToken)return;if(id==='Pride_131'||pride131Footprint){currentCarId=id;finishCarLoad(id,g,pride131Footprint);}else{loader.load('./cars/Pride_131.glb',ref=>{if(token!==carLoadToken)return;pride131Footprint=horizontalFootprint(ref.scene);currentCarId=id;finishCarLoad(id,g,pride131Footprint);},undefined,e=>{if(token!==carLoadToken)return;console.error('Pride 131 reference size unavailable:',e);currentCarId=id;finishCarLoad(id,g,horizontalFootprint(g.scene));});}},undefined,e=>{if(token===carLoadToken){window.setLoadProgress(0,'بارگذاری خودرو ناموفق شد؛ صفحه را تازه‌سازی کن.');show('مدل خودرو بارگذاری نشد<br><small>مسیر cars/'+id+'.glb را بررسی کنید</small>');}});}
