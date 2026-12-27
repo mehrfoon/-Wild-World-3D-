@@ -454,12 +454,17 @@ function makeSurfaceNoiseMaterial(source,kind){
  material.onBeforeCompile=shader=>{
   shader.uniforms.uPlanarReflectionTexture=planarReflectionUniforms.texture;
   shader.uniforms.uPlanarReflectionMatrix=planarReflectionUniforms.textureMatrix;
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vSurfaceNoiseWorld;');
-  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nuniform mat4 uPlanarReflectionMatrix;\\nvarying vec4 vPlanarReflectionCoord;');
-  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvPlanarReflectionCoord=uPlanarReflectionMatrix*worldPosition;');
-  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform sampler2D uPlanarReflectionTexture;\\nuniform mat4 uPlanarReflectionMatrix;\\nvarying vec4 vPlanarReflectionCoord;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+uniform mat4 uPlanarReflectionMatrix;
+varying vec3 vSurfaceNoiseWorld;
+varying vec4 vPlanarReflectionCoord;`);
+  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+vSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;
+vPlanarReflectionCoord=uPlanarReflectionMatrix*worldPosition;`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform sampler2D uPlanarReflectionTexture;
+uniform mat4 uPlanarReflectionMatrix;
+varying vec4 vPlanarReflectionCoord;
 varying vec3 vSurfaceNoiseWorld;
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float surfaceNoise(vec2 p){
