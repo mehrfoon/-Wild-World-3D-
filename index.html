@@ -543,7 +543,7 @@ ${road?"float asphaltVariation=(broad-0.5)*0.20+(middle-0.5)*0.105+(grain-0.5)*0
 function replacePaperTreesWith3D(mapRoot){
  const treeMeshes=[];
  mapRoot.traverse(o=>{
-  if(!o.isMesh||!o.geometry||!/^trees_simple\\d*.*MonzaTrees/i.test(o.name||''))return;
+  if(!o.isMesh||!o.geometry||!/^trees_simple[0-9]*.*MonzaTrees/i.test(o.name||''))return;
   treeMeshes.push(o);
  });
  treeMeshes.forEach((mesh,index)=>{
