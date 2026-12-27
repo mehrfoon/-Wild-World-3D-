@@ -171,6 +171,7 @@ function makeContactShadow(width=2.7,length=4.5){
 function updateContactShadow(shadow,position,yaw,visible=true){
  if(!shadow)return;shadow.visible=visible;shadow.position.set(position.x,position.y+.035,position.z);shadow.rotation.z=-yaw;
 }
+const planarReflectionUniforms={texture:{value:null},textureMatrix:{value:new THREE.Matrix4()}};
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});const planarReflectionTarget=new THREE.WebGLRenderTarget(512,512,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});
 planarReflectionUniforms.texture.value=planarReflectionTarget.texture;
 const planarReflectionCamera=new THREE.PerspectiveCamera();
@@ -443,7 +444,6 @@ function getRoadRoughnessMap(){
 function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
 
 const surfaceNoiseMaterials=new Map(),reflectionRoadMeshes=new Set();
-const planarReflectionUniforms={texture:{value:null},textureMatrix:{value:new THREE.Matrix4()}};
 function makeSurfaceNoiseMaterial(source,kind){
  const key=source.uuid+'_'+kind;
  if(surfaceNoiseMaterials.has(key))return surfaceNoiseMaterials.get(key);
