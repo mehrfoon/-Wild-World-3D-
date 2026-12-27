@@ -286,7 +286,7 @@ function replaceTreeCards(mapRoot){
    mapRoot.traverse(o=>{
     if(o.isMesh&&(o.name==='Combined_mesh_palm_tree_1_0'||o.name==='Combined_mesh_1_tree_low_cutout_0'))oldMeshes.push(o);
    });
-   if(oldMeshes.length!==2)throw new Error('مش‌های اصلی درخت پیدا نشدند: '+oldMeshes.length);
+   if(oldMeshes.length!==2){console.info('Tree replacement skipped: this map has '+oldMeshes.length+' matching legacy tree meshes; original vegetation is preserved.');return;}
 
    const placements=[[],[]];
    const cell=0.9;
