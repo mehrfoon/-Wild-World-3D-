@@ -314,8 +314,8 @@ function makeSurfaceNoiseMaterial(source,kind){
  const scale=road?9.0:1.65,detail=road?34.0:13.0,strength=road?0.25:0.34,grain=road?0.12:0.075;
  const material=source.clone();
  material.onBeforeCompile=shader=>{
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vSurfaceNoiseWorld;');
-  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSurfaceNoiseWorld;');
+  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vSurfaceNoiseWorld;
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
