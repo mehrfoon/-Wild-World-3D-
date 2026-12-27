@@ -559,7 +559,18 @@ function makeCarPaintMaterial(material){
  if(!material||!material.isMaterial)return material;
  const excluded=/glass|window|windshield|lamp|light|headlight|taillight|tire|tyre|wheel|rubber|interior|seat|dashboard|chrome|mirror|license|number.?plate/i;
  if(excluded.test((material.name||'').toLowerCase()))return material;
- const paint=material.isMeshPhysicalMaterial?material: new THREE.MeshPhysicalMaterial().copy(material);
+ /* GLTF assets can contain shader/basic materials without the color/emissive
+    fields expected by MeshPhysicalMaterial.copy(). Only upgrade standard
+    PBR materials; leave other material types untouched to avoid startup errors. */
+ if(material.isMeshPhysicalMaterial){
+  material.clearcoat=0.88;
+  material.clearcoatRoughness=0.19;
+  material.roughness=Math.min(material.roughness||0.42,0.38);
+  material.needsUpdate=true;
+  return material;
+ }
+ if(!material.isMeshStandardMaterial||!material.color||!material.emissive)return material;
+ const paint=new THREE.MeshPhysicalMaterial().copy(material);
  paint.clearcoat=0.88;
  paint.clearcoatRoughness=0.19;
  paint.roughness=Math.min(paint.roughness||0.42,0.38);
