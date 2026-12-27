@@ -171,7 +171,33 @@ function makeContactShadow(width=2.7,length=4.5){
 function updateContactShadow(shadow,position,yaw,visible=true){
  if(!shadow)return;shadow.visible=visible;shadow.position.set(position.x,position.y+.035,position.z);shadow.rotation.z=-yaw;
 }
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});const planarReflectionTarget=new THREE.WebGLRenderTarget(512,512,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,depthBuffer:true});
+planarReflectionUniforms.texture.value=planarReflectionTarget.texture;
+const planarReflectionCamera=new THREE.PerspectiveCamera();
+const planarReflectionBias=new THREE.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);
+let planarReflectionFrame=0;
+function renderWetRoadReflection(){
+ if(!car||!map||!map.visible)return;
+ const planeY=car.position.y+.025;
+ planarReflectionCamera.fov=camera.fov;planarReflectionCamera.aspect=1;planarReflectionCamera.near=camera.near;planarReflectionCamera.far=camera.far;
+ planarReflectionCamera.position.set(camera.position.x,2*planeY-camera.position.y,camera.position.z);
+ const direction=new THREE.Vector3();camera.getWorldDirection(direction);
+ const target=new THREE.Vector3().copy(camera.position).add(direction);
+ target.y=2*planeY-target.y;
+ planarReflectionCamera.up.set(camera.up.x,-camera.up.y,camera.up.z);
+ planarReflectionCamera.lookAt(target);planarReflectionCamera.updateProjectionMatrix();planarReflectionCamera.updateMatrixWorld(true);
+ const textureMatrix=new THREE.Matrix4().multiplyMatrices(planarReflectionBias,planarReflectionCamera.projectionMatrix);
+ textureMatrix.multiply(planarReflectionCamera.matrixWorldInverse);
+ planarReflectionUniforms.textureMatrix.value.copy(textureMatrix);
+ const hidden=[];
+ reflectionRoadMeshes.forEach(mesh=>{if(mesh.visible){mesh.visible=false;hidden.push(mesh);}});
+ const previousTarget=renderer.getRenderTarget(),previousXr=renderer.xr.enabled;
+ renderer.xr.enabled=false;renderer.setRenderTarget(planarReflectionTarget);renderer.clear();
+ renderer.render(scene,planarReflectionCamera);
+ renderer.setRenderTarget(previousTarget);renderer.xr.enabled=previousXr;
+ hidden.forEach(mesh=>mesh.visible=true);
+}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffd9bd,0x51453d,1.05));const sun=new THREE.DirectionalLight(0xffad72,1.35);sun.position.set(-42,13,30);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.035;sun.shadow.radius=6;scene.add(sun);scene.add(sun.target);
 const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
 let map=null,groundMeshes=[],obstacles=[],floorY=0,mapBounds=null,safeSpawn=null,farCullTargets=[];const loader=new THREE.GLTFLoader();
@@ -360,7 +386,8 @@ function getRoadRoughnessMap(){
 }
 function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
 
-const surfaceNoiseMaterials=new Map();
+const surfaceNoiseMaterials=new Map(),reflectionRoadMeshes=new Set();
+const planarReflectionUniforms={texture:{value:null},textureMatrix:{value:new THREE.Matrix4()}};
 function makeSurfaceNoiseMaterial(source,kind){
  const key=source.uuid+'_'+kind;
  if(surfaceNoiseMaterials.has(key))return surfaceNoiseMaterials.get(key);
@@ -369,8 +396,13 @@ function makeSurfaceNoiseMaterial(source,kind){
  const material=source.clone();
  if(road){material.roughness=0.92;material.roughnessMap=getRoadRoughnessMap();}
  material.onBeforeCompile=shader=>{
+  shader.uniforms.uPlanarReflectionTexture=planarReflectionUniforms.texture;
+  shader.uniforms.uPlanarReflectionMatrix=planarReflectionUniforms.textureMatrix;
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vSurfaceNoiseWorld;');
   shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nuniform mat4 uPlanarReflectionMatrix;\\nvarying vec4 vPlanarReflectionCoord;');
+  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvPlanarReflectionCoord=uPlanarReflectionMatrix*worldPosition;');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform sampler2D uPlanarReflectionTexture;\\nuniform mat4 uPlanarReflectionMatrix;\\nvarying vec4 vPlanarReflectionCoord;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vSurfaceNoiseWorld;
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
@@ -413,6 +445,10 @@ ${road?"float asphaltVariation=(broad-0.5)*0.20+(middle-0.5)*0.105+(grain-0.5)*0
  }
  wetMask*=0.82;
  roughnessFactor=mix(roughnessFactor,0.11,wetMask);
+ vec2 reflectionUV=vPlanarReflectionCoord.xy/max(vPlanarReflectionCoord.w,0.0001);
+ vec3 planarReflection=texture2D(uPlanarReflectionTexture,reflectionUV).rgb;
+ float reflectionFade=smoothstep(0.0,0.08,min(min(reflectionUV.x,reflectionUV.y),min(1.0-reflectionUV.x,1.0-reflectionUV.y)));
+ diffuseColor.rgb=mix(diffuseColor.rgb,planarReflection,wetMask*0.42*reflectionFade);
  diffuseColor.rgb*=mix(vec3(1.0),vec3(0.53,0.61,0.66),wetMask*0.48);
  `);
   }
@@ -433,6 +469,7 @@ function applyProceduralSurfaceNoise(mapRoot){
   const name=(o.name||'').toLowerCase();
   const bounds=new THREE.Box3().setFromObject(o),size=bounds.getSize(new THREE.Vector3());
   const road=roadName.test(name);
+  if(road)reflectionRoadMeshes.add(o);
   const flatGround=size.y<0.45&&Math.max(size.x,size.z)>4&&Math.min(size.x,size.z)>1.5&&!buildingName.test(name);
   const dirt=groundSet.has(o)||dirtName.test(name)||flatGround;
   const kind=road?'road':(dirt?'dirt':null);
@@ -761,7 +798,7 @@ if(cameraMode==='first'){
  camera.lookAt(car.position.x,car.position.y+.65,car.position.z);
 }
 }
-renderer.render(scene,camera);perfElapsed+=dt;if(perfElapsed>.6){const p=document.getElementById('perf');if(p)p.textContent='Draw: '+renderer.info.render.calls+' | Tri: '+Math.round(renderer.info.render.triangles/1000)+'k | C: '+farCullTargets.length;perfElapsed=0;}}
+if(++planarReflectionFrame%3===0)renderWetRoadReflection();renderer.render(scene,camera);perfElapsed+=dt;if(perfElapsed>.6){const p=document.getElementById('perf');if(p)p.textContent='Draw: '+renderer.info.render.calls+' | Tri: '+Math.round(renderer.info.render.triangles/1000)+'k | C: '+farCullTargets.length;perfElapsed=0;}}
 camera.position.set(0,5,17);camera.lookAt(0,0,8);requestAnimationFrame(animate);
 addEventListener('resize',()=>{if(menuActive&&document.getElementById('carsPage').classList.contains('active'))setGarageViewport(true);else{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
 document.getElementById('message').innerHTML='در حال اتصال و دریافت نقشه...<br><small>لطفاً صفحه را باز نگه دار.</small>';
