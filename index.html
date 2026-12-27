@@ -306,6 +306,39 @@ function replaceTreeCards(mapRoot){
 
 
 /* Procedural surface grain: adds world-space asphalt/dirt variation without replacing GLB albedo textures. */
+
+let roadRoughnessTexture=null;
+function getRoadRoughnessMap(){
+ if(roadRoughnessTexture)return roadRoughnessTexture;
+ const size=256,data=new Uint8Array(size*size*4),puddles=[];
+ let seed=918273;
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let i=0;i<17;i++)puddles.push({x:rand()*size,y:rand()*size,rx:9+rand()*22,ry:4+rand()*12,angle:rand()*Math.PI,warp:0.12+rand()*0.22});
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  let rough=218;
+  const grain=(rand()-0.5)*22;
+  for(const p of puddles){
+   const dx=x-p.x,dy=y-p.y,ca=Math.cos(p.angle),sa=Math.sin(p.angle);
+   const u=(dx*ca+dy*sa)/p.rx,v=(-dx*sa+dy*ca)/p.ry;
+   const a=Math.atan2(v,u),radius=Math.sqrt(u*u+v*v);
+   const edge=1+p.warp*(Math.sin(a*3.0+seed*0.00001)+0.55*Math.sin(a*7.0));
+   const mask=1-smoothstep(edge-0.13,edge+0.10,radius);
+   if(mask>0)rough=Math.min(rough,218-180*mask);
+  }
+  const value=Math.max(24,Math.min(255,Math.round(rough+grain)));
+  const i=(y*size+x)*4;
+  data[i]=data[i+1]=data[i+2]=value;data[i+3]=255;
+ }
+ roadRoughnessTexture=new THREE.DataTexture(data,size,size,THREE.RGBAFormat);
+ roadRoughnessTexture.wrapS=roadRoughnessTexture.wrapT=THREE.RepeatWrapping;
+ roadRoughnessTexture.magFilter=THREE.LinearFilter;
+ roadRoughnessTexture.minFilter=THREE.LinearMipMapLinearFilter;
+ roadRoughnessTexture.generateMipmaps=true;
+ roadRoughnessTexture.needsUpdate=true;
+ return roadRoughnessTexture;
+}
+function smoothstep(a,b,x){const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);}
+
 const surfaceNoiseMaterials=new Map();
 function makeSurfaceNoiseMaterial(source,kind){
  const key=source.uuid+'_'+kind;
@@ -313,6 +346,7 @@ function makeSurfaceNoiseMaterial(source,kind){
  const road=kind==='road';
  const scale=road?9.0:1.65,detail=road?34.0:13.0,strength=road?0.25:0.34,grain=road?0.12:0.075;
  const material=source.clone();
+ if(road){material.roughness=1.0;material.roughnessMap=getRoadRoughnessMap();}
  material.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSurfaceNoiseWorld;');
   shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
