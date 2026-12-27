@@ -346,7 +346,7 @@ function makeSurfaceNoiseMaterial(source,kind){
  const road=kind==='road';
  const broadScale=road?2.8:0.92,middleScale=road?9.5:3.8,detailScale=road?42.0:17.0;
  const material=source.clone();
- if(road){material.roughness=1.0;material.roughnessMap=getRoadRoughnessMap();}
+ if(road){material.roughness=0.92;material.roughnessMap=getRoadRoughnessMap();}
  material.onBeforeCompile=shader=>{
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vSurfaceNoiseWorld;');
   shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
@@ -369,6 +369,33 @@ float middle=surfaceFbm(surfaceUV*${middleScale.toFixed(2)});
 float grain=surfaceNoise(surfaceUV*${detailScale.toFixed(1)});
 float speckle=surfaceHash(floor(surfaceUV*${(detailScale*2.7).toFixed(1)}));
 ${road?"float asphaltVariation=(broad-0.5)*0.20+(middle-0.5)*0.105+(grain-0.5)*0.075+(speckle-0.5)*0.035;\ndiffuseColor.rgb*=1.0+asphaltVariation;\nfloat asphaltDust=smoothstep(0.67,0.92,middle)*0.055;\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.09,1.04),asphaltDust);":"float dirtVariation=(broad-0.5)*0.34+(middle-0.5)*0.16+(grain-0.5)*0.11+(speckle-0.5)*0.045;\ndiffuseColor.rgb*=1.0+dirtVariation;\nfloat earthTint=smoothstep(0.60,0.88,broad)*0.10;\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.045,0.94),earthTint);"}`);
+
+  if(road){
+   shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+ // World-space wet patches: low roughness gives puddles a smooth, glossy response.
+ float wetMask=0.0;
+ vec2 puddleCell=floor(vSurfaceNoiseWorld.xz/18.0);
+ for(int py=-1;py<=1;py++){
+  for(int px=-1;px<=1;px++){
+   vec2 cell=puddleCell+vec2(float(px),float(py));
+   float seed=surfaceHash(cell+vec2(19.7,43.1));
+   vec2 center=(cell+vec2(0.18+0.64*seed,0.18+0.64*surfaceHash(cell+vec2(71.3,11.9))))*18.0;
+   vec2 radius=vec2(3.0+4.8*surfaceHash(cell+vec2(7.1,29.3)),1.0+1.9*surfaceHash(cell+vec2(37.7,5.3)));
+   float angle=(surfaceHash(cell+vec2(13.5,91.2))-0.5)*3.0;
+   vec2 delta=vSurfaceNoiseWorld.xz-center;
+   vec2 rotated=vec2(delta.x*cos(angle)-delta.y*sin(angle),delta.x*sin(angle)+delta.y*cos(angle));
+   float edgeNoise=surfaceNoise(vSurfaceNoiseWorld.xz*0.42+cell*3.1)*0.20;
+   float shape=length(rotated/radius);
+   float puddle=1.0-smoothstep(0.78+edgeNoise,1.08+edgeNoise,shape);
+   wetMask=max(wetMask,puddle*step(0.27,seed));
+  }
+ }
+ wetMask*=0.82;
+ roughnessFactor=mix(roughnessFactor,0.11,wetMask);
+ diffuseColor.rgb*=mix(vec3(1.0),vec3(0.53,0.61,0.66),wetMask*0.48);
+ `);
+  }
+
  };
  material.customProgramCacheKey=()=> 'shadow-surface-noise-v2-'+kind;
  material.needsUpdate=true;
