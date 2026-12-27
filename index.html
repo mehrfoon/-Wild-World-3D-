@@ -224,7 +224,7 @@ function renderWetRoadReflection(){
  renderer.setRenderTarget(previousTarget);renderer.xr.enabled=previousXr;
  hidden.forEach(mesh=>mesh.visible=true);
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);resizeMotionBlurTargets();renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;root.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffd9bd,0x51453d,1.05));const sun=new THREE.DirectionalLight(0xffad72,1.35);sun.position.set(-42,13,30);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.camera.near=1;sun.shadow.camera.far=150;sun.shadow.bias=-0.00035;sun.shadow.normalBias=0.035;sun.shadow.radius=6;scene.add(sun);scene.add(sun.target);
 const fallback=new THREE.Mesh(new THREE.PlaneGeometry(220,220),new THREE.MeshStandardMaterial({color:0x71885b}));fallback.rotation.x=-Math.PI/2;fallback.position.y=-.1;scene.add(fallback);
 let map=null,groundMeshes=[],obstacles=[],floorY=0,mapBounds=null,safeSpawn=null,farCullTargets=[];const loader=new THREE.GLTFLoader();
