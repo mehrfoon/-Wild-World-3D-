@@ -344,26 +344,33 @@ function makeSurfaceNoiseMaterial(source,kind){
  const key=source.uuid+'_'+kind;
  if(surfaceNoiseMaterials.has(key))return surfaceNoiseMaterials.get(key);
  const road=kind==='road';
- const scale=road?9.0:1.65,detail=road?34.0:13.0,strength=road?0.25:0.34,grain=road?0.12:0.075;
+ const broadScale=road?2.8:0.92,middleScale=road?9.5:3.8,detailScale=road?42.0:17.0;
  const material=source.clone();
  if(road){material.roughness=1.0;material.roughnessMap=getRoadRoughnessMap();}
  material.onBeforeCompile=shader=>{
-  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSurfaceNoiseWorld;');
-  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
+  shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nvarying vec3 vSurfaceNoiseWorld;');
+  shader.vertexShader=shader.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\\nvSurfaceNoiseWorld=(modelMatrix*vec4(position,1.0)).xyz;');
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
 varying vec3 vSurfaceNoiseWorld;
 float surfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
-float surfaceValueNoise(vec2 p){
+float surfaceNoise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
  return mix(mix(surfaceHash(i),surfaceHash(i+vec2(1.0,0.0)),f.x),mix(surfaceHash(i+vec2(0.0,1.0)),surfaceHash(i+vec2(1.0,1.0)),f.x),f.y);
+}
+float surfaceFbm(vec2 p){
+ float n=0.0,a=0.5;
+ for(int i=0;i<4;i++){n+=surfaceNoise(p)*a;p*=2.03;a*=0.5;}
+ return n;
 }`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-float broadSurfaceNoise=surfaceValueNoise(vSurfaceNoiseWorld.xz*${scale.toFixed(2)});
-float fineSurfaceNoise=surfaceHash(floor(vSurfaceNoiseWorld.xz*${detail.toFixed(1)}));
-float surfaceGrain=((broadSurfaceNoise-0.5)*${strength.toFixed(3)})+((fineSurfaceNoise-0.5)*${grain.toFixed(3)});
-diffuseColor.rgb*=1.0+surfaceGrain;`);
+vec2 surfaceUV=vSurfaceNoiseWorld.xz;
+float broad=surfaceFbm(surfaceUV*${broadScale.toFixed(2)});
+float middle=surfaceFbm(surfaceUV*${middleScale.toFixed(2)});
+float grain=surfaceNoise(surfaceUV*${detailScale.toFixed(1)});
+float speckle=surfaceHash(floor(surfaceUV*${(detailScale*2.7).toFixed(1)}));
+${road?"float asphaltVariation=(broad-0.5)*0.20+(middle-0.5)*0.105+(grain-0.5)*0.075+(speckle-0.5)*0.035;\ndiffuseColor.rgb*=1.0+asphaltVariation;\nfloat asphaltDust=smoothstep(0.67,0.92,middle)*0.055;\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.09,1.04),asphaltDust);":"float dirtVariation=(broad-0.5)*0.34+(middle-0.5)*0.16+(grain-0.5)*0.11+(speckle-0.5)*0.045;\ndiffuseColor.rgb*=1.0+dirtVariation;\nfloat earthTint=smoothstep(0.60,0.88,broad)*0.10;\ndiffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.045,0.94),earthTint);"}`);
  };
- material.customProgramCacheKey=()=> 'shadow-surface-noise-v1-'+kind;
+ material.customProgramCacheKey=()=> 'shadow-surface-noise-v2-'+kind;
  material.needsUpdate=true;
  surfaceNoiseMaterials.set(key,material);
  return material;
