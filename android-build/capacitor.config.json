@@ -1,0 +1,16 @@
+{
+  "appId": "com.mehrfoon.shadowofthecity",
+  "appName": "سایه‌ی شهر",
+  "webDir": "www",
+  "server": {
+    "url": "https://mehrfoon.github.io/-Wild-World-3D-/",
+    "cleartext": false,
+    "allowNavigation": [
+      "mehrfoon.github.io"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#101820",
+    "allowMixedContent": false
+  }
+}
